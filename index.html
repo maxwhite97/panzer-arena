@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 #ui[hidden],#ui section[hidden],#ui [hidden]{display:none}
 #ui section{margin:auto;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px}
 #ui h1{font-size:28px;margin:0 0 4px}
-#ui p{margin:0}
+#ui h1 small{font-size:14px;font-weight:400;opacity:.8;white-space:nowrap}#ui p{margin:0}
 #ui button{font:bold 17px -apple-system,system-ui,sans-serif;min-height:48px;padding:8px 14px;border:0;border-radius:10px;background:#2e6fd8;color:#fff;cursor:pointer;touch-action:manipulation}
 #ui button.alt{background:#5a5140}
 #ui button:disabled{opacity:.45;cursor:default}
@@ -63,6 +63,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 #ui.low section:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;max-width:560px}
 #ui.low section>*{grid-column:1/-1}
 #ui.low #bSolo,#ui.low #bSoloMid,#ui.low #inCode,#ui.low #bJoin,#ui.low #bStart,#ui.low #bStart+button,#ui.low #bAgain,#ui.low #bAgain+button{grid-column:auto}
+#ui.low #dev:has(+.seg:not([hidden])),#ui.low #dev+.seg{grid-column:auto}
 #ui.low h1{font-size:22px;margin:0}#ui.low .kl button{min-height:36px}#ui.low .kl p{min-height:0;margin-top:2px!important;font-size:12px}
 #ui.low button{min-height:44px;padding:6px 12px}
 #ui.low #code{font-size:28px}
@@ -80,7 +81,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <div id="bar" role="group" aria-label="Shop" hidden><div id="barCards" class="cards"></div><div id="towCards" class="cards" hidden></div></div>
 <div id="ui">
   <section id="sMenu">
-    <h1>Panzer Arena</h1>
+    <h1>Panzer Arena <small id="ver"></small></h1>
+    <div class="seg" id="dev" role="group" aria-label="Gerät"><button>PC</button><button>Handy</button></div>
     <div class="seg" role="group" aria-label="Steuerung am Handy"><button id="bJoy" aria-pressed="true">Joysticks</button><button id="bTilt" aria-pressed="false">Neigen</button></div>
     <div class="kl"></div>
     <button id="bSolo">Allein spielen</button>
@@ -126,6 +128,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 </div></div>
 <script>
 const $=id=>document.getElementById(id);
+/* Bei jeder neuen Version um 1 erhöhen. Online finden sich nur Spieler mit derselben Nummer */
+const VERSION=10;$('ver').textContent='Version '+VERSION;
 const cv=$('c'),ctx=cv.getContext('2d');
 let W,H,S,ox,oy,cols,rows,walls,P,PL=[],E,B,M=[],level=1,lives=3,state='menu',msg='',msgT=0,score=0,mode='solo',round=0,nextE=1,note='',noteT=0;
 let HUD=34;
@@ -189,7 +193,7 @@ const UPS=[
   {id:'stein',z:'bau',n:'Stabile Mauern',d:'deine Mauern halten 4-mal so viel aus (Stein), auf Stufe 2 13-mal (Stahl)',k:'Stufe 1 Stein, 2 Stahl',t:'halten mehr aus',p:[6,12],mid:1},
   /* nur im mittleren Shop des Modus Zentrum */
   {id:'doppel',z:'mitte',n:'Doppelrohr',d:'2 Kugeln pro Schuss',k:'2 Kugeln pro Schuss',t:'2 Kugeln pro Schuss',p:[8],mid:1},{id:'schnell',z:'mitte',n:'Schnellfeuer',d:'schneller schießen, 2 Kugeln mehr',k:'schneller schießen, +2 Kugeln',t:'schneller schießen',p:[8,14],mid:1},
-  {id:'fest',z:'mitte',n:'Festung',d:'sofort 2 Schilde',k:'sofort 2 Schilde',t:'sofort 2 Schilde',p:[6,6,8],mid:1},{id:'leben',z:'mitte',n:'Extraleben',d:'1 Leben mehr, nur in den ersten 4 Minuten',k:'+1 Leben, nur in den ersten 4 Minuten',t:'nur bis Minute 4',p:[14,20],mid:1}],SHOPT=30;
+  {id:'fest',z:'mitte',n:'Festung',d:'sofort 2 Schilde',k:'sofort 2 Schilde',t:'sofort 2 Schilde',p:[6,6,8],mid:1},{id:'leben',z:'mitte',n:'Extraleben',d:'1 Leben mehr, nur in den ersten 8 Minuten',k:'+1 Leben, nur in den ersten 8 Minuten',t:'nur bis Minute 8',p:[14,20],mid:1}],SHOPT=30;
 const UP=Object.fromEntries(UPS.map((u,k)=>[u.id,k])),sk=(o,id)=>o&&o.up?o.up[UP[id]]:0;
 /* Kosten der nächsten Stufe, fehlende Voraussetzung, kaufbar? */
 const cost=(p,k)=>UPS[k].p[p.up[k]],locked=(p,k)=>{const q=UPS[k].q;return q&&sk(p,q[0])<q[1]},inMode=k=>mode==='mid'||!UPS[k].mid,
@@ -199,7 +203,7 @@ function pay(p,k){const id=UPS[k].id;p.coins-=cost(p,k);p.up[k]++;
 /* Münzen gutschreiben, Münzmeister sammelt Bruchteile */
 function gain(p,v){p.part+=v*.25*sk(p,'muenz');const e=Math.floor(p.part+1e-9);p.part-=e;p.coins+=v+e}
 /* Modus Zentrum: alle RING Sekunden rückt ein Feuerring nach innen, nach RINGS Ringen bleibt nur der Raum in der Mitte, danach brennt alles. Ab ZT hat jeder nur noch ein Leben */
-const ZT=240,RING=60,RINGS=5,COIN=20,MODES={coop:'Koop',duel:'Duell',mid:'Zentrum'};
+const ZT=480,RING=120,RINGS=5,COIN=20,MODES={coop:'Koop',duel:'Duell',mid:'Zentrum'};
 /* Mauerbau im Modus Zentrum: Vorrat, Sekunden je neuem Ziegel */
 const STOCK=5,REFILL=3;
 let built=new Set(),wallReq=false,midT=0,buyN=0,buyK=0,barKey='';
@@ -208,14 +212,17 @@ let I=[],itemT=5,okCells=new Set(),seenGot=0,coinT=3,coinLeft=0,lootT=0,lootN=0,
 const TEAM=[{n:'Blau',c:'#2e6fd8',d:'#1d4a99'},{n:'Orange',c:'#ef7f1a',d:'#a8530a'},{n:'Lila',c:'#8e44c9',d:'#5c2887'},{n:'Weiß',c:'#f4f4f4',d:'#8d8d8d'}];
 /* Am Handy immer Querformat: Wird es hochkant gehalten, dreht sich die Spielfläche um 90 Grad (außer im Menü). */
 let turned=false;
-const touch=()=>matchMedia('(pointer:coarse)').matches,
-  wantTurn=()=>touch()&&state!=='menu'&&innerWidth<innerHeight;
+const coarse=()=>matchMedia('(pointer:coarse)').matches;
+/* PC oder Handy, auf dem Startbildschirm wählbar; vorgeschlagen wird, was zum Gerät passt */
+let phone=coarse();try{const d=localStorage.getItem('pa-geraet');if(d)phone=d==='handy'}catch{}
+const touch=()=>phone,
+  wantTurn=()=>(phone||coarse())&&state!=='menu'&&innerWidth<innerHeight;
 function resize(){
   const r=$('safe').getBoundingClientRect(),d=window.devicePixelRatio||1,a=$('app').style;
   turned=wantTurn();W=turned?r.height:r.width;H=turned?r.width:r.height;HUD=touch()?26:34;
   a.width=W+'px';a.height=H+'px';a.transform=turned?`translateX(${r.width}px) rotate(90deg)`:'none';
   $('ui').classList.toggle('low',H<480);
-  $('hint').hidden=!(touch()&&innerWidth<innerHeight);
+  $('hint').hidden=!((phone||coarse())&&innerWidth<innerHeight);
   cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);layout();barKey=''}
 let JR=60,JM=50,JF=40,BR=26,cB={x:0,y:0},cW={x:0,y:0},cT={x:0,y:0};
 /* Map so groß wie möglich. MINE und MAUER liegen durchsichtig an den Rändern, Joysticks erscheinen nur unter dem Daumen */
@@ -224,7 +231,9 @@ function layout(){if(!cols)return;
   JR=cl(Math.min(W,H)*.14,40,60);JM=JR*.83;JF=JR*.67;BR=24;const y=oy+rows*S/2;
   cB={x:BR+16,y};cW={x:W-BR-16,y:y-54};cT={x:W-BR-16,y:y+54}}
 /* Map-Format mit etwa gleich vielen Feldern wählen, das den Bildschirm am besten füllt. Online gilt am PC das Standardformat, weil die anderen andere Bildschirme haben */
-const FMT=[[22,13],[25,11],[19,15],[17,17]],FMTMID=[[39,23],[47,19],[43,21],[35,25],[31,29]];
+const FMT=[[22,13],[25,11],[19,15],[17,17]],FMTMID=[[39,23],[47,19],[43,21],[35,25],[31,29]],
+  /* am PC 1,5-mal so viele Felder; spielt jemand am Handy mit, gilt für alle die kleine Map */
+  FMTBIG=[[47,29],[57,23],[53,25],[43,31]],midFmt=()=>touch()||[...conns.values()].some(c=>c.dv)?FMTMID:FMTBIG;
 function fit(l){
   if(role&&!touch())return l[0];
   const t=touch(),w=t?Math.max(W,H):W,h=(t?Math.min(W,H):H)-HUD,z=f=>Math.min(w/f[0],h/f[1]);
@@ -275,7 +284,7 @@ function outside(o,t=midT){const[w,h]=zone(t);return t>=RING&&(Math.abs(o.x-cols
 /* brennt es dort jetzt oder in den nächsten 12 Sekunden? */
 const hot=(x,y)=>outside({x,y},midT+12);
 /* 5 Sekunden nach jeder vollen Minute erscheint in der Mitte die Superwaffe */
-const rocketAt=(a,b)=>b>=65&&b<330&&Math.floor((b-5)/60)>Math.floor((a-5)/60);
+const rocketAt=(a,b)=>b>=65&&b<RING*RINGS+30&&Math.floor((b-5)/60)>Math.floor((a-5)/60);
 function zoneNote(a,b){if(rocketAt(a,b))say('In der Mitte liegt ein Raketenhagel!',3);if(a<8&&b>=8)say('Aus den Höhlen kommen immer neue Gegner, bis jemand sie zerstört',5);
   const n=Math.floor(b/RING),k=Math.floor((b+10)/RING);
   if(k>Math.floor((a+10)/RING)&&k<=RINGS+1)say(k>RINGS?'In 10 Sekunden brennt alles!':k===1?'In 10 Sekunden brennt der Rand! Fahr nach innen':'In 10 Sekunden rückt das Feuer weiter nach innen',4);
@@ -288,7 +297,7 @@ const MIDCFG={2:{vault:6,heap:8,cover:8,coin:10,item:3,foe:[1,2],cave:2,shop:2,t
   4:{vault:3,heap:4,cover:4,coin:5,item:1,foe:[1],cave:1,shop:1,thick:1}};
 /* Spawnhöhlen: 3x3 Felder, schicken immer neue Gegner, bis das Feuer sie erreicht, je länger die Runde dauert, desto stärkere */
 const CAVEHP=250,CAVEMAX=2;
-let CAVES=[],SEQ=[];
+let CAVES=[],SEQ=[],caveGap=9;
 const foe=(k,x,y,o)=>E.push({id:nextE++,k,hx:x+.5,hy:y+.5,x:x+.5,y:y+.5,a:Math.PI/2,t:Math.PI/2,cd:3+Math.random()*2,r:.36,mt:0,dir:Math.random()*6.28,...TYPES[k],...o});
 function hitCave(x,y,n){const c=CAVES.find(c=>Math.abs(c.x-x)<=1&&Math.abs(c.y-y)<=1);if(!c)return;
   c.hp-=n;fx.push({x:x+.5,y:y+.5,t:.25,m:.25,r:.35});if(c.hp>0)return;
@@ -297,29 +306,33 @@ function hitCave(x,y,n){const c=CAVES.find(c=>Math.abs(c.x-x)<=1&&Math.abs(c.y-y
   I.push({x:c.x+.5,y:c.y+.5,k:SHIELD,t:999});fx.push({x:c.x+.5,y:c.y+.5,t:.9,m:.9,r:2.6});say('Eine Höhle ist zerstört!')}
 /* Münzen und Items tauchen in jedem Gebiet gleich schnell neu auf, in der Mitte seltener, dafür große */
 function lootTick(dt){
-  if((lootT-=dt)>0||midT>ZT+60)return;lootT=2.5;lootN++;
+  if((lootT-=dt)>0||midT>ZT+RING)return;lootT=2.5;lootN++;
   const put=(r,o)=>{for(let q=0;q<40;q++){const k=FREE[r][rnd(FREE[r].length)],x=k%cols,y=Math.floor(k/cols),c={x:x+.5,y:y+.5};
     if(wallAt(x,y)||hot(c.x,c.y)||[...PL.filter(p=>!p.dead),...I].some(t=>Math.hypot(t.x-c.x,t.y-c.y)<2))continue;I.push({...c,t:999,dr:r+1,...o});return}};
   FREE.forEach((f,r)=>{if(!f.length)return;const l=I.filter(i=>i.dr===r+1&&!outside(i)),m=l.filter(i=>i.k===COIN).length,z=Math.random();
-    if(m<8)put(r,{k:COIN,v:z<.7?1:z<.93?2:4});if(lootN%7===0&&l.length-m<2)put(r,{k:randItem()})});
+    if(m<Math.round(cols*rows/112))put(r,{k:COIN,v:z<.7?1:z<.93?2:4});if(lootN%7===0&&l.length-m<2)put(r,{k:randItem()})});
   if(lootN%8===0){const s=lootN%16?1:-1,c={x:cols/2+3*s,y:rows/2};if(!wallAt(Math.floor(c.x),Math.floor(c.y))&&!I.some(i=>Math.hypot(i.x-c.x,i.y-c.y)<1))I.push({...c,k:COIN,v:5,t:999})}
 }
 const randItem=()=>{const k=rnd(ROCKET);return k===11&&Math.random()<.6?SHIELD:k};
 const spared=p=>p.bot&&p.lv<2&&midT<p.bot.hunt;
 function caveTick(dt){
   if(midT>=ZT){for(const c of CAVES)c.g=0;return}
+  caveGap+=dt;
   /* c.g = wie nah der nächste Gegner ist (0 bis 1), daran wachsen die Augen. Ist die Höhle voll, bleiben nach dem nächsten Abschuss mindestens 2 Sekunden Vorwarnung */
   for(const c of CAVES){if(outside({x:c.x+.5,y:c.y+.5})){c.g=0;continue}
-    const full=E.filter(e=>e.cave===c.id).length>=(PL.length<3&&midT<120?1:CAVEMAX);c.t-=dt;if(full)c.t=Math.max(c.t,2);c.g=full?0:cl(1-c.t/12,0,1);if(full||c.t>0)continue;
+    const full=E.filter(e=>e.cave===c.id).length>=(PL.length<3&&midT<240?1:CAVEMAX);c.t-=dt;if(full)c.t=Math.max(c.t,2);
+    /* nie zwei Höhlen kurz hintereinander: mindestens 3 Sekunden Abstand */
+    else{c.t=Math.max(c.t,3-caveGap);for(const o of CAVES)if(o!==c&&o.g>0&&(o.t<c.t||o.t===c.t&&o.id<c.id)&&c.t-o.t<3)c.t=o.t+3}
+    c.g=full?0:cl(1-c.t/12,0,1);if(full||c.t>0)continue;
     const l=[];for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const x=c.x+i,y=c.y+j;
       if(Math.max(Math.abs(i),Math.abs(j))===2&&!wallAt(x,y)&&!wet(x,y)&&!outside({x:x+.5,y:y+.5})&&![...PL,...E].some(t=>!t.dead&&Math.hypot(t.x-x-.5,t.y-y-.5)<1))l.push([x,y])}
     if(!l.length){c.t=1;continue}
-    const[x,y]=l[rnd(l.length)],q=midT<70?[3,1,3,1]:midT<150?[1,2,3,2,4]:[2,4,2,4,3];
-    foe(q[Math.floor(SEQ[c.n++%SEQ.length]*q.length)],x,y,{cave:c.id,lr:4,cd:1.5});fx.push({x:x+.5,y:y+.5,t:.4,m:.4,r:.8});c.t=17-7*midT/ZT}
+    const[x,y]=l[rnd(l.length)],q=midT<140?[3,1,3,1]:midT<300?[1,2,3,2,4]:[2,4,2,4,3];
+    foe(q[Math.floor(SEQ[c.n++%SEQ.length]*q.length)],x,y,{cave:c.id,lr:4,cd:1.5});fx.push({x:x+.5,y:y+.5,t:.4,m:.4,r:.8});c.t=(17-7*midT/ZT)/.75*(.85+Math.random()*.3);caveGap=0}
 }
 function newMid(){
   const n=cl(PL.length,2,4);
-  [cols,rows]=fit(n===3?FMTMID.filter(f=>f[1]>19):FMTMID);const tall=rows>cols;if(tall)[cols,rows]=[rows,cols];
+  [cols,rows]=fit(n===3?midFmt().filter(f=>f[1]>19):midFmt());const tall=rows>cols;if(tall)[cols,rows]=[rows,cols];
   round++;level=1;midT=0;
   TER=new Uint8Array(0);theme=(theme+1+rnd(3))%4;TU=[];
   let g;for(let t=0;t<400;t++){g=planMid(n);if(g.ok)break}
@@ -331,7 +344,9 @@ function newMid(){
   E=[];B=[];M=[];I=[];built.clear();
   SHOP=g.shop.map(([x,y,big])=>[...at(x,y),big]);
   for(const f of g.foes){const[x,y]=at(f.x,f.y);foe(f.k,x,y)}
-  SEQ=[...Array(24)].map(Math.random);CAVES=g.caves.map((c,i)=>{const[x,y]=at(c.x,c.y);return{id:i+1,x,y,hp:CAVEHP,t:9,n:0}});
+  SEQ=[...Array(24)].map(Math.random);caveGap=9;
+  /* erste Gegner reihum über einen ganzen Abstand verteilt, Reihenfolge ausgelost */
+  {const l=g.caves.map((_,i)=>i).sort(()=>Math.random()-.5);CAVES=g.caves.map((c,i)=>{const[x,y]=at(c.x,c.y);return{id:i+1,x,y,hp:CAVEHP,t:10+l.indexOf(i)*22/l.length,n:0}})}
   for(const l of g.loot){const[x,y]=at(l.x,l.y);I.push({x:x+.5,y:y+.5,k:l.k,t:999,v:l.v})}
   /* Startplätze auslosen */
   const sp=g.start.map(([x,y])=>at(x,y));for(let i=sp.length-1;i>0;i--){const j=rnd(i+1);[sp[i],sp[j]]=[sp[j],sp[i]]}
@@ -348,7 +363,8 @@ function newMid(){
   layout();
 }
 function planMid(n){
-  const c=MIDCFG[n],hx=cols>>1,hy=rows>>1,key=(x,y)=>y*cols+x,one=l=>l[rnd(l.length)],
+  const big=cols*rows>1100,c={...MIDCFG[n]};if(big)for(const k of['vault','heap','cover','coin','item'])c[k]=Math.round(c[k]*1.5);
+  const hx=cols>>1,hy=rows>>1,key=(x,y)=>y*cols+x,one=l=>l[rnd(l.length)],
     id=(x,y)=>[x,y],mX=(x,y)=>[cols-1-x,y],mY=(x,y)=>[x,rows-1-y],rot=(x,y)=>[cols-1-x,rows-1-y],
     each=f=>{for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)f(x,y)};
   /* --- Grenzen: gerade, schräg oder mit Stufe --- */
@@ -429,8 +445,9 @@ function planMid(n){
 }
 /* Ziegel auf das erste Feld hinter dem Panzer setzen, das er selbst nicht berührt */
 const touches=(t,x,y)=>Math.hypot(t.x-cl(t.x,x,x+1),t.y-cl(t.y,y,y+1))<t.r;
+const backPos=p=>{let x,y,d=.8;do{x=Math.floor(p.x-Math.cos(p.a)*d);y=Math.floor(p.y-Math.sin(p.a)*d);d+=.05}while(touches(p,x,y)&&d<2);return[x,y]};
 function backCell(p){
-  let x,y,d=.8;do{x=Math.floor(p.x-Math.cos(p.a)*d);y=Math.floor(p.y-Math.sin(p.a)*d);d+=.05}while(touches(p,x,y)&&d<2);
+  const[x,y]=backPos(p);
   return wallAt(x,y)||wet(x,y)||[...PL,...E].some(t=>!t.dead&&touches(t,x,y))||[...shops(),...M].some(o=>Math.floor(o.x)===x&&Math.floor(o.y)===y)?null:[x,y];
 }
 const towers=p=>TU.filter(t=>t.own===p&&!t.big).length;
@@ -506,7 +523,7 @@ function midTick(dt){
 }
 /* Computer-Rivalen im Modus Zentrum: Sie benutzen dieselben Eingaben wie ein Mensch.
    see: Sichtweite, react: Sekunden bis zum ersten Schuss, err: Streuung, pause: Abstand der Schüsse, dodge: Chance auszuweichen, hunt: ab wann sie ihr Viertel verlassen, frühestens und spätestens */
-const BOT={see:10,react:.6,err:.36,pause:[.6,1.3],dodge:.5,hunt:[130,200]};
+const BOT={see:10,react:.6,err:.36,pause:[.6,1.3],dodge:.5,hunt:[200,320]};
 const newBot=(id,ci)=>Object.assign(newPlayer(id,ci,rnd(4)),{bot:{hunt:BOT.hunt[0]+Math.random()*(BOT.hunt[1]-BOT.hunt[0]),think:Math.random(),look:0,cd:1,seen:0,err:0,side:1,flip:0,path:[],goal:'',foe:null,dodge:0,dx:0,dy:0,jit:0,st:1,sx:0,sy:0}});
 /* Weg zu allen Feldern; Ziegel sind passierbar, kosten aber Zeit zum Zerschießen */
 function field(p){
@@ -527,7 +544,7 @@ function botGoal(p){
     for(const i of I)cand(i.x,i.y,i.k===COIN?1+i.v:i.k===ROCKET?12:i.k===SHIELD&&p.sh>=MAXSH?.5:4,'i'+i.x+','+i.y);
     for(const o of shops())if(UPS.some((u,k)=>offered(o,k)&&canBuy(p,k)))cand(o.x,o.y,12,'s'+o.x+','+o.y);
     for(const t of TU)if(t.big&&t.own!==p)cand(t.x+.5,t.y+1.5,8,'geschütz');
-    if(midT>b.hunt)for(const o of PL)if(o!==p&&!o.dead)cand(o.x,o.y,fin?20:4+midT/30+o.coins*.3,'p'+o.id)}
+    if(midT>b.hunt)for(const o of PL)if(o!==p&&!o.dead)cand(o.x,o.y,fin?20:4+midT/60+o.coins*.3,'p'+o.id)}
   /* Feuer: zuerst auf das nächste sichere Feld */
   if(hot(p.x,p.y)){let d=1e9;key='feuer';for(let k=0;k<dist.length;k++)if(dist[k]<d&&!hot(k%cols+.5,Math.floor(k/cols)+.5)){d=dist[k];to=k}
     if(to!==null){b.tx=to%cols+.5;b.ty=Math.floor(to/cols)+.5}}
@@ -711,7 +728,7 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.
   const btn=touch()||e.pointerType!=='mouse';
   if(btn&&Math.hypot(x-cB.x,y-cB.y)<BR+10){mineReq=true;ptr[e.pointerId]='b';return}
   if(btn&&mode==='mid'&&Math.hypot(x-cW.x,y-cW.y)<BR+10){wallReq=true;ptr[e.pointerId]='w';return}
-  if(btn&&mode==='mid'&&Math.hypot(x-cT.x,y-cT.y)<BR+10){askTower();ptr[e.pointerId]='t';return}
+  if(mode==='mid'&&Math.hypot(x-cT.x,y-cT.y)<BR+(btn?10:0)||e.pointerType==='mouse'&&!touch()&&ghosting()){askTower();ptr[e.pointerId]='t';return}
   if(gyro&&e.pointerType!=='mouse'){aim=[...toField(x,y)];ptr[e.pointerId]='g';fireReq=true;return}
   if(e.pointerType==='mouse'){aim=[...toField(x,y)];ptr[e.pointerId]='m';fireReq=true}
   else if(x>W/2){ajoy={id:e.pointerId,x0:x,y0:y,x,y};padSeen|=2;ptr[e.pointerId]='a'}
@@ -723,7 +740,7 @@ cv.addEventListener('pointermove',e=>{const[x,y]=pos(e),k=ptr[e.pointerId];
 const up=e=>{if(ptr[e.pointerId]==='j')joy=null;if(ptr[e.pointerId]==='g')aim=null;if(ptr[e.pointerId]==='a')ajoy=null;delete ptr[e.pointerId]};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(e.target===$('inCode')||state!=='play'&&state!=='between')return;const k=e.key.toLowerCase();keys[k]=1;
-  if(state!=='play'||e.repeat&&k===' ')return;if(k===' '){e.preventDefault();mineReq=true}if(k==='e')fireReq=true;if(k==='q')wallReq=true;if(k==='r'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)askTower()});
+  if(state!=='play'||e.repeat&&k===' ')return;if(k===' '){e.preventDefault();mineReq=true}if(k==='e')fireReq=true;if(k==='escape')ghost=0;if(k==='q')wallReq=true;if(k==='r'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)askTower()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 addEventListener('blur',()=>keys={});
 function onTilt(e){if(e.beta==null)return;tilt.b=e.beta;tilt.g=e.gamma;tiltSeen=true}
@@ -740,9 +757,15 @@ function tiltVec(){
 }
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const say=(t,s=2.5)=>{note=t;noteT=s};
-/* Turm bauen; sagt, warum es gerade nicht geht */
-function askTower(){towReq=true;if(mode!=='mid'||state!=='play'||P.dead)return;
-  if(towers(P)>=TWMAX)say('Mehr als '+TWMAX+' Türme gehen nicht');else if(P.coins<TWC)say('Ein Turm kostet '+TWC+' Münzen, du hast '+P.coins)}
+/* Turm bauen: Der erste Klick zeigt 8 Sekunden lang durchsichtig, wo er stehen würde, der zweite baut ihn dort */
+let ghost=0;
+const ghosting=()=>mode==='mid'&&state==='play'&&!P.dead&&performance.now()<ghost;
+function askTower(){if(mode!=='mid'||state!=='play'||P.dead)return;
+  if(towers(P)>=TWMAX){ghost=0;say('Mehr als '+TWMAX+' Türme gehen nicht');return}
+  if(P.coins<TWC){ghost=0;say('Ein Turm kostet '+TWC+' Münzen, du hast '+P.coins);return}
+  if(!ghosting()){ghost=performance.now()+8000;say(touch()?'Nochmal auf TURM tippen, um ihn hier zu bauen':'Nochmal R oder Mausklick baut den Turm hier · Esc bricht ab',4);return}
+  if(!backCell(P)){ghost=performance.now()+8000;say('Hier ist kein Platz, fahr ein Stück weiter');return}
+  towReq=true;ghost=0;noteT=0}
 function moveVec(){
   let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   if(joy){const dx=joy.x-joy.x0,dy=joy.y-joy.y0,d=Math.hypot(dx,dy);if(d>6){const m=Math.min(d,JM)/JM;mx=dx/d*m;my=dy/d*m}}
@@ -895,7 +918,7 @@ function blast(m){if(m.dead)return;m.dead=1;const kr=sk(m.own,'kraft'),R=1.4+.5*
 let fx=[];function boom(t){fx.push({x:t.x,y:t.y,t:.5,m:.5})}
 
 /* Online: Der Gastgeber rechnet das Spiel, die anderen schicken Eingaben und bekommen den Spielstand. */
-const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PRE='panzer-arena-v9-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',TIMEOUT=12000;
+const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PRE='panzer-arena-v'+VERSION+'-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',TIMEOUT=12000;
 let role=null,peer=null,conns=new Map(),hostConn=null,myId=0,nextId=1,code='',pick='coop',lastHost=0,fireN=0,mineN=0,sess=0;
 const num=(v,a,b)=>{v=Number(v);return Number.isFinite(v)?cl(v,a,b):0},r3=v=>Math.round(v*1000)/1000;
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=PEERJS;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
@@ -943,7 +966,7 @@ function hostBuses(c,accept){
     if(m.d.k==='join'){if(g){if(g.hi)g.send(g.hi);return}if(seen.size>200)return;g=busConn(bus,o=>o,PRE+c+'/g/'+m.g);seen.set(m.g,g);accept(g)}
     else if(g)g.take(m.d)});return bus})}
 function joinRelay(my,c,i=0){
-  if(my!==sess||lastHost)return;if(i>=BROKERS.length){leave('Keine Verbindung zum Gastgeber. Stimmt der Code und ist das Spiel noch offen? Ladet beide die Seite neu und versucht es nochmal.');return}
+  if(my!==sess||lastHost)return;if(i>=BROKERS.length){leave('Keine Verbindung zum Gastgeber. Stimmt der Code und habt ihr beide Version '+VERSION+'? Ladet beide die Seite neu und versucht es nochmal.');return}
   const old=hostConn;hostConn=null;if(old)old.close();for(const b of buses)b.close();
   $('waitT').textContent='Verbinde …';$('waitS').textContent='Direkt klappt es nicht, ich nehme die Umleitung …';
   const g=rid(),bus=openBus(BROKERS[i],PRE+c+'/g/'+g,d=>{if(hostConn===conn)conn.take(d)},()=>{if(!lastHost)conn.send({k:'join'})}),conn=busConn(bus,d=>({g,d}),PRE+c+'/h');
@@ -958,7 +981,7 @@ function leave(text=''){
   PL=[P=newPlayer(0,0)];newLevel();show('sMenu');$('err').textContent=text;
 }
 function peerError(e){
-  const t={'peer-unavailable':'Kein Spiel mit diesem Code gefunden.','browser-incompatible':'Dieser Browser unterstützt kein Online-Spiel.'}[e.type]||'Verbindung fehlgeschlagen. Bitte nochmal versuchen.';
+  const t={'peer-unavailable':'Kein Spiel mit diesem Code gefunden. Habt ihr beide Version '+VERSION+'?','browser-incompatible':'Dieser Browser unterstützt kein Online-Spiel.'}[e.type]||'Verbindung fehlgeschlagen. Bitte nochmal versuchen.';
   // Fällt nur der Vermittlungsdienst aus, laufen bestehende Verbindungen weiter.
   if(role==='host'?conns.size:lastHost)return;
   leave(t);
@@ -983,7 +1006,7 @@ function openHost(my){
   }
 }
 function fromGuest(id,d){
-  const c=conns.get(id);if(!c||!d||d.k!=='i')return;c.last=performance.now();c.kl=Math.round(num(d.kl,0,KL.length-1));
+  const c=conns.get(id);if(!c||!d||d.k!=='i')return;c.last=performance.now();c.kl=Math.round(num(d.kl,0,KL.length-1));c.dv=d.dv?1:0;
   const p=PL.find(p=>p.id===id);if(!p)return;
   const f=num(d.f,0,1e9),m=num(d.m,0,1e9),on=state==='play';
   Object.assign(p.inp,{mx:num(d.x,-1,1),my:num(d.y,-1,1),t:d.t==null?null:num(d.t,-7,7),fol:!!d.o});
@@ -1006,7 +1029,7 @@ function lobby(){
   $('bStart').disabled=$('bAgain').disabled=n<2;
   $('bShare').disabled=!code;
   $('bCoop').setAttribute('aria-pressed',pick==='coop');$('bDuel').setAttribute('aria-pressed',pick==='duel');$('bMid').setAttribute('aria-pressed',pick==='mid');
-  $('modeInfo').textContent=pick==='coop'?'Zusammen gegen die Computerpanzer, mit gemeinsamen Leben.':pick==='mid'?'Jeder startet in seinem Gebiet und sprengt sich zur Mitte vor. Dort warten ein starker Wächter mit Schatz, ein Geschütz zum Erobern und jede Minute ein Raketenhagel. Mit MAUER (Q) und TURM (R) baust du hinter dir; neben deinem Turm kannst du ihn ausbauen. Jede Minute rückt das Feuer nach innen, der Letzte gewinnt.':'Jeder gegen jeden. Wer zuerst '+WIN+' Runden gewinnt, siegt.';
+  $('modeInfo').textContent=pick==='coop'?'Zusammen gegen die Computerpanzer, mit gemeinsamen Leben.':pick==='mid'?'Jeder startet in seinem Gebiet und sprengt sich zur Mitte vor. Dort warten ein starker Wächter mit Schatz, ein Geschütz zum Erobern und jede Minute ein Raketenhagel. Mit MAUER (Q) und TURM (R) baust du hinter dir; neben deinem Turm kannst du ihn ausbauen. Alle 2 Minuten rückt das Feuer nach innen, der Letzte gewinnt.':'Jeder gegen jeden. Wer zuerst '+WIN+' Runden gewinnt, siegt.';
   if($('sOver').hidden&&state==='menu')show('sHost');
 }
 function startOnline(){
@@ -1100,7 +1123,7 @@ setInterval(()=>{
     if(now-lastHost>TIMEOUT){leave('Die Verbindung zum Gastgeber ist abgerissen.');return}
     if(!hostConn||!hostConn.open||hostConn.relay&&tick%2)return;
     let i=noInput();if(state==='play'){i=localInput();if(i.fire)fireN++;if(i.mine)mineN++}
-    hostConn.send({k:'i',x:r3(i.mx),y:r3(i.my),t:i.t===null?null:r3(i.t),o:i.fol,f:fireN,m:mineN,w:(i.wall?1:0)+(i.tower?2:0),kl:myKl,u:choice,ur:shopRound,q:buyN,qk:buyK});
+    hostConn.send({k:'i',x:r3(i.mx),y:r3(i.my),t:i.t===null?null:r3(i.t),o:i.fol,f:fireN,m:mineN,w:(i.wall?1:0)+(i.tower?2:0),kl:myKl,dv:phone?1:0,u:choice,ur:shopRound,q:buyN,qk:buyK});
   }
 },33);
 
@@ -1122,13 +1145,16 @@ function showOver(){
 }
 function startSolo(){role=null;mode='solo';level=1;lives=3;score=0;fx=[];useControls();PL=[P=newPlayer(0,0,myKl)];next('Level 1',1.2);show(null)}
 function startSoloMid(){role=null;mode='mid';score=0;fx=[];useControls();PL=[P=newPlayer(0,0,myKl)];for(let i=1;i<=rivals;i++)PL.push(newBot(i,i));
-  next('Zentrum! Du bist '+TEAM[0].n,2);say(touch()?'MAUER und TURM bauen direkt hinter dir':'Q: Mauer hinter dir bauen · R: Geschützturm für '+TWC+' Münzen',6);show(null)}
+  next('Zentrum! Du bist '+TEAM[0].n,2);say(touch()?'MAUER und TURM bauen direkt hinter dir':'Q: Mauer hinter dir bauen · R: Turm zeigen, nochmal R: bauen',6);show(null)}
 /* Panzerklasse wählen, gilt ab der nächsten Partie */
 const klBoxes=[...document.querySelectorAll('.kl')];
 function setKl(k){myKl=k;for(const b of klBoxes){[...b.firstChild.children].forEach((o,i)=>o.setAttribute('aria-pressed',i===k));b.lastChild.textContent=KL[k].d}}
 for(const b of klBoxes){const g=document.createElement('div');g.className='seg';g.setAttribute('role','group');g.setAttribute('aria-label','Panzerklasse');KL.forEach((c,k)=>{const o=document.createElement('button');o.textContent=c.n;o.onclick=()=>setKl(k);g.append(o)});b.append(g,document.createElement('p'))}
 setKl(0);
 function setTilt(v){wantGyro=v;$('bJoy').setAttribute('aria-pressed',!v);$('bTilt').setAttribute('aria-pressed',v)}
+function setPhone(v,save){phone=v;[...$('dev').children].forEach((b,i)=>b.setAttribute('aria-pressed',!!i===v));$('dev').nextElementSibling.hidden=!v;
+  if(!v)setTilt(false);if(save){try{localStorage.setItem('pa-geraet',v?'handy':'pc')}catch{}}resize()}
+[...$('dev').children].forEach((b,i)=>b.onclick=()=>setPhone(!!i,1));
 $('bJoy').onclick=()=>setTilt(false);$('bTilt').onclick=()=>setTilt(true);
 let rivals=3;[...$('foes').children].forEach((b,i,l)=>b.onclick=()=>{rivals=i+1;l.forEach(o=>o.setAttribute('aria-pressed',o===b))});
 $('bSolo').onclick=startSolo;$('bSoloMid').onclick=startSoloMid;$('bHost').onclick=hostGame;$('bJoin').onclick=joinGame;
@@ -1311,7 +1337,7 @@ function aimLine(){
 }
 function drawBtn(){
   const l=[[cB,maxMines(P)-M.filter(m=>m.own===P).length,'#d08a14','MINE','LEERTASTE']];
-  if(mode==='mid')l.push([cW,Math.floor(P.br+1e-6),'#b5532f','MAUER','TASTE Q'],[cT,TWMAX-towers(P),'#4a6fa5','TURM '+TWC,'TASTE R',P.coins<TWC]);
+  if(mode==='mid')l.push([cW,Math.floor(P.br+1e-6),'#b5532f','MAUER','TASTE Q'],[cT,TWMAX-towers(P),ghosting()?'#2f9e44':'#4a6fa5','TURM '+TWC,'TASTE R',P.coins<TWC]);
   const txt=(t,x,y)=>{ctx.font='bold 12px -apple-system,sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(20,16,10,.8)';ctx.strokeText(t,x,y);ctx.fillStyle='#fff';ctx.fillText(t,x,y)};
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
   for(const[c,n,col,lab,key,off]of l){
@@ -1367,6 +1393,11 @@ function draw(){
   for(const t of[...PL,...E])if(t.fz>0&&!t.dead&&!unseen(t)){ctx.fillStyle='rgba(150,225,255,.5)';ctx.strokeStyle='#e8fbff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<6;i++)ctx.lineTo(ox+(t.x+Math.cos(i*1.0472)*.52)*S,oy+(t.y+Math.sin(i*1.0472)*.52)*S);ctx.closePath();ctx.fill();ctx.stroke()}
   if(state==='play'&&!P.dead&&(aim||(ajoy&&Math.hypot(ajoy.x-ajoy.x0,ajoy.y-ajoy.y0)>8)))aimLine();
   drawBushes();
+  if(ghosting()){const[x,y]=backPos(P),ok=!!backCell(P),cx=ox+(x+.5)*S,cy=oy+(y+.5)*S;ctx.save();
+    ctx.globalAlpha=.55;drawTower({x,y,own:P,hp:TWHP,t:P.a+Math.PI,big:0,cap:0,up:[0,0,0],art:0});
+    ctx.globalAlpha=1;ctx.fillStyle=ok?'rgba(70,200,90,.25)':'rgba(230,40,30,.5)';ctx.fillRect(ox+x*S,oy+y*S,S,S);
+    ctx.strokeStyle=ok?'#3fd25a':'#e6281e';ctx.lineWidth=2.5;ctx.strokeRect(ox+x*S,oy+y*S,S,S);
+    if(ok){ctx.setLineDash([8,7]);ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(cx,cy,6*S,0,7);ctx.stroke()}ctx.restore()}
   for(const b of B){const x=ox+b.x*S,y=oy+b.y*S;
     if(b.big===2){const v=Math.hypot(b.vx,b.vy)||1;ctx.lineCap='round';for(const[c,l,w]of[['rgba(255,150,40,.7)',.65,.16],['#d6336c',.28,.2]]){ctx.strokeStyle=c;ctx.lineWidth=w*S;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-b.vx/v*l*S,y-b.vy/v*l*S);ctx.stroke()}ctx.lineCap='butt';continue}
     ctx.fillStyle=b.big===3?'#1aa3d4':'#222';ctx.beginPath();ctx.arc(x,y,(b.big?.16:.075)*S,0,7);ctx.fill()}
@@ -1395,11 +1426,11 @@ function draw(){
   if(state==='between')bar(role==='guest'?msg.replace(/Du bist .*/,'Du bist '+TEAM[P.ci].n)+' · '+THEMES[theme].n:msg+' · '+THEMES[theme].n,H/2,70,'bold 24px -apple-system,sans-serif');
   else if(state==='play'&&P.dead)bar(mode==='coop'?'Getroffen! Dein Team kämpft weiter':mode!=='mid'?'Getroffen!':P.lv?'Getroffen! Zurück in '+Math.max(1,Math.ceil(P.rt))+' s':'Ausgeschieden! Du schaust zu',HUD+16,32,'bold 15px -apple-system,sans-serif');
   else if(state==='play'&&P.zt>0)bar('Raus aus dem Feuer!',HUD+16,32,'bold 15px -apple-system,sans-serif');
-  if(noteT>0)bar(note,HUD+50,32,'bold 15px -apple-system,sans-serif');
+  if(noteT>0)bar(note,ghosting()&&P.y<rows/2?H-HUD-50:HUD+50,32,'bold 15px -apple-system,sans-serif');
 }
 let last=performance.now();
 function loop(n){const dt=cl((n-last)/1000,0,.05);last=n;update(dt);draw();requestAnimationFrame(loop)}
-PL=[P=newPlayer(0,0)];resize();newLevel();requestAnimationFrame(loop);
+PL=[P=newPlayer(0,0)];setPhone(phone);newLevel();requestAnimationFrame(loop);
 if(/^#[A-Za-z0-9]{5}$/.test(location.hash))$('inCode').value=location.hash.slice(1).toUpperCase();
 </script>
 </body>
