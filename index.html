@@ -763,8 +763,61 @@ const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PRE=
 let role=null,peer=null,conns=new Map(),hostConn=null,myId=0,nextId=1,code='',pick='coop',lastHost=0,fireN=0,mineN=0,sess=0;
 const num=(v,a,b)=>{v=Number(v);return Number.isFinite(v)?cl(v,a,b):0},r3=v=>Math.round(v*1000)/1000;
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=PEERJS;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
+/* Direkte Verbindung über WebRTC. Die Umleitungs-Server von PeerJS gibt es nicht mehr, deshalb nur STUN; scheitert der direkte Weg, übernimmt die Umleitung unten. */
+const ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}};
+/* Umleitung: Spieldaten laufen über einen öffentlichen MQTT-Dienst (WebSocket). Der Gastgeber hört auf beiden Diensten, der Gast probiert sie nacheinander. */
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'];
+let buses=[],direct=true,tick=0;
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(v=>v.toString(36)).join('');
+function openBus(url,sub,onMsg,onReady){
+  const E=new TextEncoder(),D=new TextDecoder(),str=t=>{const b=E.encode(t);return[b.length>>8,b.length&255,...b]};
+  const pkt=(h,a,b=[])=>{let n=a.length+b.length;const l=[];do{const d=n%128;n>>=7;l.push(n?d|128:d)}while(n);const o=new Uint8Array(1+l.length+a.length+b.length);o[0]=h;o.set(l,1);o.set(a,1+l.length);o.set(b,1+l.length+a.length);return o};
+  let ws,buf=new Uint8Array(0),ready=false,closed=false;
+  const put=x=>{if(ws.readyState===1)ws.send(x)};
+  const open=()=>{if(closed)return;ready=false;buf=new Uint8Array(0);
+    try{ws=new WebSocket(url,'mqtt')}catch{return}
+    ws.binaryType='arraybuffer';ws.onopen=()=>put(pkt(0x10,[...str('MQTT'),4,2,0,60,...str('pa'+rid().slice(0,18))]));
+    ws.onclose=()=>{ready=false;if(!closed)setTimeout(open,2000)};
+    ws.onmessage=e=>{const a=new Uint8Array(e.data),j=new Uint8Array(buf.length+a.length);j.set(buf);j.set(a,buf.length);buf=j;
+      for(;;){let n=0,m=1,i=1,b;do{if(i>=buf.length)return;b=buf[i++];n+=(b&127)*m;m*=128}while(b&128&&i<5);
+        if(buf.length<i+n)return;const h=buf[0]>>4,d=buf.subarray(i,i+n);buf=buf.slice(i+n);
+        if(h===2){if(d[1]){ws.close();return}put(pkt(0x82,[0,1,...str(sub),0]))}
+        else if(h===9){ready=true;if(onReady)onReady()}
+        else if(h===3&&n<60000){let o=null;try{o=JSON.parse(D.decode(d.subarray(2+d[0]*256+d[1])))}catch{}if(o)onMsg(o)}}}};
+  open();const ping=setInterval(()=>{if(ready)put(new Uint8Array([0xc0,0]))},25000);
+  return{pub(t,o){if(ready)put(pkt(0x30,str(t),E.encode(JSON.stringify(o))))},get busy(){return ws?ws.bufferedAmount:0},close(){closed=true;clearInterval(ping);setTimeout(()=>ws&&ws.close(),300)}};
+}
+/* verhält sich wie eine PeerJS-Verbindung. Vom Spielstand geht nur auf die Reise, was sich geändert hat, einmal pro Sekunde alles */
+function busConn(bus,wrap,topic){
+  const ev={};let old={},n=0,base=null;
+  const c={relay:true,open:true,dataChannel:{get bufferedAmount(){return bus.busy}},on(k,f){ev[k]=f},
+    send(o){if(!c.open)return;
+      if(o.k==='s'){const full=n++%15===0,out={k:'s'};if(full){out.full=1;old={}}for(const k in o){const j=JSON.stringify(o[k]);if(old[k]!==j){old[k]=j;out[k]=o[k]}}o=out}
+      bus.pub(topic,wrap(o))},
+    close(){if(!c.open)return;bus.pub(topic,wrap({k:'bye'}));c.open=false},
+    take(d){if(!c.open||!d)return;if(d.k==='bye'){c.open=false;if(ev.close)ev.close();return}
+      if(d.k==='s'){if(d.full)base=d;else if(base)base={...base,...d};else return;d=base}
+      if(ev.data)ev.data(d)}};
+  return c;
+}
+/* Gastgeber: Umleitung für alle Gäste bereithalten, die direkt nicht durchkommen */
+function hostBuses(c,accept){
+  buses=BROKERS.map(u=>{const seen=new Map(),bus=openBus(u,PRE+c+'/h',m=>{
+    if(role!=='host'||typeof m.g!=='string'||!/^[a-z0-9]{8,40}$/.test(m.g)||!m.d)return;let g=seen.get(m.g);
+    if(m.d.k==='join'){if(g){if(g.hi)g.send(g.hi);return}if(seen.size>200)return;g=busConn(bus,o=>o,PRE+c+'/g/'+m.g);seen.set(m.g,g);accept(g)}
+    else if(g)g.take(m.d)});return bus})}
+function joinRelay(my,c,i=0){
+  if(my!==sess||lastHost)return;if(i>=BROKERS.length){leave('Keine Verbindung zum Gastgeber. Stimmt der Code und ist das Spiel noch offen? Ladet beide die Seite neu und versucht es nochmal.');return}
+  const old=hostConn;hostConn=null;if(old)old.close();for(const b of buses)b.close();
+  $('waitT').textContent='Verbinde …';$('waitS').textContent='Direkt klappt es nicht, ich nehme die Umleitung …';
+  const g=rid(),bus=openBus(BROKERS[i],PRE+c+'/g/'+g,d=>{if(hostConn===conn)conn.take(d)},()=>{if(!lastHost)conn.send({k:'join'})}),conn=busConn(bus,d=>({g,d}),PRE+c+'/h');
+  buses=[bus];hostConn=conn;conn.on('data',d=>{if(my===sess)fromHost(d)});conn.on('close',()=>{if(my===sess)leave('Die Verbindung zum Spiel wurde beendet.')});
+  const again=setInterval(()=>{if(my!==sess||lastHost)clearInterval(again);else conn.send({k:'join'})},1500);
+  setTimeout(()=>{clearInterval(again);joinRelay(my,c,i+1)},9000);
+}
 function leave(text=''){
-  sess++;const p=peer;peer=hostConn=role=null;conns.clear();if(p)p.destroy();
+  sess++;if(hostConn&&hostConn.relay)hostConn.close();for(const c of conns.values())if(c.conn.relay)c.conn.close();for(const b of buses)b.close();buses=[];
+  const p=peer;peer=hostConn=role=null;conns.clear();if(p)p.destroy();
   mode='solo';state='menu';gyro=false;joy=ajoy=aim=null;fx=[];noteT=0;level=1;lives=3;score=0;
   PL=[P=newPlayer(0,0)];newLevel();show('sMenu');$('err').textContent=text;
 }
@@ -780,19 +833,18 @@ async function hostGame(){
   if(my===sess)openHost(my);
 }
 function openHost(my){
-  const c=[...Array(5)].map(()=>ABC[rnd(ABC.length)]).join(''),p=peer=new Peer(PRE+c);
-  p.on('open',()=>{if(p!==peer)return;code=c;$('code').textContent=c;lobby()});
+  const c=[...Array(5)].map(()=>ABC[rnd(ABC.length)]).join(''),p=peer=new Peer(PRE+c,ICE);
+  p.on('open',()=>{if(p!==peer)return;if(code!==c)hostBuses(c,accept);code=c;$('code').textContent=c;lobby()});
   p.on('error',e=>{if(p!==peer)return;if(e.type==='unavailable-id'&&!code){p.destroy();openHost(my)}else peerError(e)});
   p.on('disconnected',()=>{if(p===peer&&!p.destroyed)setTimeout(()=>{if(p===peer&&p.disconnected&&!p.destroyed)p.reconnect()},2000)});
-  p.on('connection',conn=>{
+  p.on('connection',conn=>{if(p===peer)conn.on('open',()=>accept(conn))});
+  function accept(conn){
     if(p!==peer)return;
-    conn.on('open',()=>{
-      const busy=state!=='menu'&&state!=='over';
-      if(busy||conns.size>=3){conn.send({k:'no',r:busy?1:2});setTimeout(()=>conn.close(),800);return}
-      const id=nextId++;conns.set(id,{conn,last:performance.now(),f:0,m:0,q:0});conn.send({k:'hi',id});
-      conn.on('data',d=>fromGuest(id,d));conn.on('close',()=>drop(id));conn.on('error',()=>drop(id));lobby();
-    });
-  });
+    const busy=state!=='menu'&&state!=='over';
+    if(busy||conns.size>=3){conn.send(conn.hi={k:'no',r:busy?1:2});setTimeout(()=>conn.close(),800);return}
+    const id=nextId++;conns.set(id,{conn,last:performance.now(),f:0,m:0,q:0});conn.send(conn.hi={k:'hi',id});
+    conn.on('data',d=>fromGuest(id,d));conn.on('close',()=>drop(id));conn.on('error',()=>drop(id));lobby();
+  }
 }
 function fromGuest(id,d){
   const c=conns.get(id);if(!c||!d||d.k!=='i')return;c.last=performance.now();
@@ -847,14 +899,16 @@ async function joinGame(){
   $('waitT').textContent='Verbinde …';$('waitS').textContent='Code '+c;show('sWait');
   try{await loadPeer()}catch{if(my===sess)leave('Online-Dienst nicht erreichbar. Bist du im Internet?');return}
   if(my!==sess)return;
-  const p=peer=new Peer();
-  p.on('error',e=>{if(p===peer)peerError(e)});
-  p.on('open',()=>{if(p!==peer||hostConn)return;
-    const conn=hostConn=p.connect(PRE+c,{reliable:true,serialization:'json'});
-    conn.on('data',d=>{if(p===peer)fromHost(d)});
-    conn.on('close',()=>{if(p===peer)leave('Die Verbindung zum Spiel wurde beendet.')});
-    conn.on('error',()=>{if(p===peer)leave('Verbindung fehlgeschlagen. Bitte nochmal versuchen.')})});
-  setTimeout(()=>{if(my===sess&&!lastHost)leave('Keine Verbindung möglich. Versucht es im selben WLAN.')},20000);
+  let relay=false;const detour=()=>{if(my!==sess||relay||lastHost)return;relay=true;joinRelay(my,c)};
+  if(!direct){detour();return}
+  const p=peer=new Peer(ICE);
+  p.on('error',e=>{if(p!==peer||relay)return;if(e.type==='peer-unavailable'||lastHost)peerError(e);else detour()});
+  p.on('open',()=>{if(p!==peer||hostConn||relay)return;
+    const conn=hostConn=p.connect(PRE+c,{reliable:true,serialization:'json'}),mine=()=>p===peer&&hostConn===conn;
+    conn.on('data',d=>{if(mine())fromHost(d)});
+    const end=()=>{if(!mine())return;if(lastHost)leave('Die Verbindung zum Spiel wurde beendet.');else detour()};
+    conn.on('close',end);conn.on('error',end)});
+  setTimeout(detour,5000);
 }
 function fromHost(d){
   if(!d)return;lastHost=performance.now();
@@ -893,16 +947,16 @@ function guestUpdate(dt){
   fx.forEach(f=>f.t-=dt);fx=fx.filter(f=>f.t>0);
 }
 setInterval(()=>{
-  const now=performance.now();
+  const now=performance.now();tick++;
   if(role==='host'&&conns.size){
     const s=snapshot();
     for(const[id,c]of [...conns]){
       if(now-c.last>TIMEOUT){drop(id);continue}
-      const ch=c.conn.dataChannel;if(c.conn.open&&(!ch||ch.bufferedAmount<20000))c.conn.send(s);
+      if(c.conn.relay&&tick%2)continue;const ch=c.conn.dataChannel;if(c.conn.open&&(!ch||ch.bufferedAmount<20000))c.conn.send(s);
     }
   }else if(role==='guest'&&lastHost){
     if(now-lastHost>TIMEOUT){leave('Die Verbindung zum Gastgeber ist abgerissen.');return}
-    if(!hostConn||!hostConn.open)return;
+    if(!hostConn||!hostConn.open||hostConn.relay&&tick%2)return;
     let i=noInput();if(state==='play'){i=localInput();if(i.fire)fireN++;if(i.mine)mineN++}
     hostConn.send({k:'i',x:r3(i.mx),y:r3(i.my),t:i.t===null?null:r3(i.t),o:i.fol,f:fireN,m:mineN,w:i.wall?1:0,u:choice,ur:shopRound,q:buyN,qk:buyK});
   }
