@@ -22,9 +22,20 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 #ui button.alt{background:#5a5140}
 #ui button:disabled{opacity:.45;cursor:default}
 #ui button:focus-visible,#ui input:focus-visible{outline:3px solid #ffc247;outline-offset:2px}
-.seg{display:flex;gap:8px}
+.seg{display:flex;gap:8px}#ui #sHost .seg button{padding:8px 4px}
 .kl .seg{gap:5px}#ui .kl button{font-size:13px;padding:6px 2px;min-width:0;letter-spacing:-.01em}.kl p{font-size:13px;line-height:1.25;min-height:2.5em;margin-top:5px!important}
-#ui #foes button{font-size:15px;padding:8px 4px}
+/* Startbildschirm: je Modus eine Karte, darunter Beitreten und Einstellungen */
+#ui #sMenu{max-width:680px;gap:14px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;background:var(--d);box-shadow:inset 0 0 0 2px var(--c);text-align:left}
+.mode.arena{--c:#2e6fd8;--d:#1b2b4a}.mode.mitte{--c:#8f4fc9;--d:#331f47}
+.mode h2{display:flex;align-items:center;gap:8px;margin:0;font-size:22px;line-height:1.2}.mode h2 svg{width:24px;height:24px;flex:none}
+.mode p{font-size:15px;line-height:1.35}
+.go{display:flex;gap:8px;margin-top:auto}#ui .go button{flex:1;min-width:0;padding:8px 4px;font-size:16px;background:var(--c)}#ui .go button+button{background:rgba(255,255,255,.16)}
+#ui #foes{align-items:center}#foes span{font-size:14px;margin-right:auto}#ui #foes button{flex:0 0 44px;min-height:40px;padding:4px}
+.join{display:flex;gap:8px;justify-content:center}#ui .join input{width:150px;box-sizing:border-box}
+.set{display:flex;gap:10px 16px;text-align:left}.set .own{flex:1 1 0;min-width:0}
+.set h3{margin:0 0 4px;font-size:14px;font-weight:400;opacity:.8}#ui .set button{min-height:42px;font-size:14px;padding:6px 10px}#ui .set .kl button{font-size:14px;padding:6px 2px}.set .kl p{min-height:1.25em}
 .seg button{flex:1;background:#5a5140!important}
 .seg button[aria-pressed=true]{background:#d08a14!important}
 #code{font:bold 40px ui-monospace,Consolas,monospace;letter-spacing:.15em;margin-right:-.15em;-webkit-user-select:text;user-select:text}
@@ -56,14 +67,29 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 .cards.flat{gap:3px}.flat .grp{padding:2px}.flat .grp h2{font-size:11px;margin:0 0 1px}.flat .grp>div{gap:2px}
 #ui .cards.flat button,#bar .cards.flat button{padding:2px 1px;gap:0;font-size:11px;line-height:1.12;border-radius:5px;letter-spacing:-.01em}
 .flat .desc{display:none}.flat .short{display:block;font-size:10px;line-height:1.1}.flat .foot{gap:0 4px;flex-wrap:nowrap}.flat .pips{font-size:8px;letter-spacing:0}.flat .price{font-size:12px}.flat .price.lock{font-size:10px}
-#ui .cards.flat button{min-height:62px}#bar .flat .name,#bar .flat button:not(.need) .short{white-space:nowrap}#bar .cards.flat button{font-size:10.5px;letter-spacing:-.03em}#bar .flat .need .foot{display:none}#bar .flat .grp h2{font-size:10px;line-height:1}#bar .flat .price{font-size:11px}#bar:has(.flat){padding:2px}
+#ui .cards.flat button{min-height:50px}#bar .flat .name,#bar .flat button:not(.need) .short{white-space:nowrap}#bar .cards.flat button{font-size:10.5px;letter-spacing:-.03em}#bar .flat .need .foot{display:none}#bar .flat .grp h2{font-size:10px;line-height:1}#bar .flat .price{font-size:11px}#bar:has(.flat){padding:2px}
 #err{color:#ffc247;min-height:1.4em}
+/* Tutorial: Leiste der Übungsrunde und Nachschlage-Seiten */
+#tut{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;color:#fff;pointer-events:none;font:bold 16px/1.2 -apple-system,system-ui,sans-serif}#tut[hidden]{display:none}
+#tut p{flex:1;margin:0;min-width:0}#tut.ok p{color:#8fe388}
+#tut button{pointer-events:auto;min-height:36px;padding:4px 12px;border:0;border-radius:8px;background:#5a5140;color:#fff;font:bold 14px -apple-system,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#tut.sm{font-size:13px;gap:6px}#tut.sm button{font-size:12.5px;padding:4px 8px}#tut button:focus-visible{outline:3px solid #ffc247}
+#ui #sTut{max-width:900px;gap:12px;text-align:left}#ui.low #sTut:not([hidden]){display:flex;gap:8px;max-width:900px}
+#sTut .top,#sTut .nav{display:flex;gap:10px;align-items:center;justify-content:space-between}#ui #sTut .top button{min-height:38px;font-size:15px}
+#sTut .nav button{flex:1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:-16px;z-index:1;padding:6px 0;background:#2b261d;box-shadow:0 0 0 6px #2b261d;border-radius:4px}#ui.low .tabs{top:-6px;padding:3px 0}#ui .tabs button{flex:1 1 auto;min-height:40px;padding:6px 10px;font-size:15px;background:#5a5140}#ui .tabs button[aria-selected=true]{background:#d08a14}
+#ui.low .tabs{flex-wrap:nowrap;gap:4px}#ui.low .tabs button{min-height:34px;font-size:12.5px;padding:4px 3px}
+#tutPage{outline:none;min-height:320px}#ui.low #tutPage{min-height:170px}
+#tutPage h2{margin:14px 0 6px;font-size:18px}#tutPage h2:first-child{margin-top:0}#tutPage>p{margin:0 0 10px;font-size:15px}
+.info{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.info>div{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.1);font-size:14px;line-height:1.3}
+.info>div.sk{display:block;background:var(--c)}.info b{display:block;font-size:15px}.info canvas{width:52px;height:52px;flex:none;border-radius:8px}
+.info .tag{display:block;font-size:12.5px;color:#ffe08a}
 /* flacher Bildschirm (Handy quer): Menüs zweispaltig, damit alles ohne Scrollen passt */
 #ui.low{padding:6px 16px}#ui.low:has(#sShop:not([hidden])){padding:4px 6px}
 #ui.low section:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;max-width:560px}
 #ui.low section>*{grid-column:1/-1}
-#ui.low #bSolo,#ui.low #bSoloMid,#ui.low #inCode,#ui.low #bJoin,#ui.low #bStart,#ui.low #bStart+button,#ui.low #bAgain,#ui.low #bAgain+button{grid-column:auto}
-#ui.low #dev:has(+.seg:not([hidden])),#ui.low #dev+.seg{grid-column:auto}
+#ui.low #bStart,#ui.low #bStart+button,#ui.low #bAgain,#ui.low #bAgain+button{grid-column:auto}
 #ui.low h1{font-size:22px;margin:0}#ui.low .kl button{min-height:36px}#ui.low .kl p{min-height:0;margin-top:2px!important;font-size:12px}
 #ui.low button{min-height:44px;padding:6px 12px}
 #ui.low #code{font-size:28px}
@@ -73,33 +99,61 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 #ui.low #shopC{font-size:14px}
 #ui.low #bSkip{min-height:38px}
 #ui.low #shopS:empty{display:none}
+#ui.low #sMenu:not([hidden]){grid-template-columns:1fr auto auto;max-width:760px;gap:7px 10px}
+#ui.low #sMenu h1{grid-area:1/1;align-self:center;text-align:left}#ui.low #bTut{grid-area:1/2;min-height:38px;font-size:15px}#ui.low .join{grid-area:1/3}
+#ui.low .join input{width:104px}#ui.low .join button{min-height:38px;font-size:15px}
+#ui.low .modes{gap:10px}#ui.low .mode{padding:8px 10px;gap:6px}#ui.low .mode h2{font-size:19px}#ui.low .mode p{font-size:13px;line-height:1.25}
+#ui.low #foes button{min-height:32px}#ui.low .go button{min-height:40px;font-size:15px}
+#ui.low .set{gap:12px}#ui.low #modeInfo{font-size:13px;line-height:1.3}#ui.low .set h3{font-size:12px;margin:0 0 2px}#ui.low .set button{min-height:36px;font-size:13px;padding:4px 7px}#ui.low .set .kl button{font-size:12.5px;padding:4px 2px}
+#ui.low #err:empty{display:none}
+/* Handy hochkant: Karten untereinander */
+@media(max-width:600px){#ui:not(.low) #sMenu{gap:12px}#ui:not(.low) .modes{grid-template-columns:1fr}#ui:not(.low) .mode{padding:12px;gap:8px}#ui:not(.low) .join button{flex:1}#ui:not(.low) .set{flex-wrap:wrap}#ui:not(.low) .set>div{flex:1 1 0}#ui:not(.low) .set .own{flex:1 1 100%}#ui:not(.low) .set .kl button{font-size:13px}}
 </style>
 </head>
 <body>
 <div id="safe"><div id="app">
 <canvas id="c"></canvas>
 <div id="bar" role="group" aria-label="Shop" hidden><div id="barCards" class="cards"></div><div id="towCards" class="cards" hidden></div></div>
+<div id="tut" hidden><p id="tutText" role="status"></p><button id="tutSkip">Überspringen</button><button id="tutEnd">Beenden</button></div>
 <div id="ui">
   <section id="sMenu">
     <h1>Panzer Arena <small id="ver"></small></h1>
-    <div class="seg" id="dev" role="group" aria-label="Gerät"><button>PC</button><button>Handy</button></div>
-    <div class="seg" role="group" aria-label="Steuerung am Handy"><button id="bJoy" aria-pressed="true">Joysticks</button><button id="bTilt" aria-pressed="false">Neigen</button></div>
-    <div class="kl"></div>
-    <button id="bSolo">Allein spielen</button>
-    <button id="bSoloMid">Zentrum gegen Computer</button>
-    <div class="seg" id="foes" role="group" aria-label="Rivalen im Zentrum"><button aria-pressed="false">1 Rivale</button><button aria-pressed="false">2 Rivalen</button><button aria-pressed="true">3 Rivalen</button></div>
-    <button id="bHost">Online-Spiel erstellen</button>
-    <input id="inCode" maxlength="5" placeholder="CODE" aria-label="Spielcode" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <button id="bJoin">Mit Code beitreten</button>
+    <button id="bTut" class="alt">Tutorial</button>
+    <div class="modes">
+      <div class="mode arena" role="group" aria-labelledby="mArena">
+        <h2 id="mArena"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h5v-5h5v-5h5V5h5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>Arenamodus</h2>
+        <p>Level für Level gegen Computerpanzer, mit Shop nach jeder Runde.</p>
+        <div class="go"><button id="bSolo">Allein spielen</button><button id="bHost">Online spielen</button></div>
+      </div>
+      <div class="mode mitte" role="group" aria-labelledby="mMitte">
+        <h2 id="mMitte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>Zentrumsmodus</h2>
+        <p>Jeder gegen jeden. Erobere die Mitte, der letzte Panzer gewinnt.</p>
+        <div class="seg" id="foes" role="group" aria-label="Computergegner, wenn du allein spielst"><span>Allein gegen</span><button aria-pressed="false">1</button><button aria-pressed="false">2</button><button aria-pressed="true">3</button></div>
+        <div class="go"><button id="bSoloMid">Allein spielen</button><button id="bHostMid">Online spielen</button></div>
+      </div>
+    </div>
+    <div class="join"><input id="inCode" maxlength="5" placeholder="CODE" aria-label="Spielcode" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="bJoin" class="alt">Mit Code beitreten</button></div>
+    <div class="set">
+      <div class="own"><h3>Dein Panzer</h3><div class="kl"></div></div>
+      <div><h3>Gerät</h3><div class="seg" id="dev" role="group" aria-label="Gerät"><button>PC</button><button>Handy</button></div></div>
+      <div id="steer"><h3>Steuerung</h3><div class="seg" role="group" aria-label="Steuerung am Handy"><button id="bJoy" aria-pressed="true">Joysticks</button><button id="bTilt" aria-pressed="false">Neigen</button></div></div>
+    </div>
     <p id="err" role="status"></p>
     <p id="hint" hidden>Das Spiel läuft im Querformat: Dreh dein Handy nach links.</p>
+  </section>
+  <section id="sTut" hidden>
+    <div class="top"><h1>Tutorial</h1><button id="tutBack" class="alt">Zum Menü</button></div>
+    <div class="tabs" id="tutTabs" role="tablist" aria-label="Kapitel"></div>
+    <div id="tutPage" role="tabpanel" tabindex="-1"></div>
+    <div class="nav"><button id="tutPrev" class="alt">Zurück</button><button id="tutNext">Weiter</button></div>
   </section>
   <section id="sHost" hidden>
     <p>Dein Spielcode</p>
     <p id="code">·····</p>
     <button id="bShare" class="alt">Einladung teilen</button>
     <p id="count" role="status"></p>
-    <div class="seg" role="group" aria-label="Spielmodus"><button id="bCoop" aria-pressed="true">Koop</button><button id="bDuel" aria-pressed="false">Duell</button><button id="bMid" aria-pressed="false">Zentrum</button></div>
+    <div class="seg" role="group" aria-label="Spielmodus"><button id="bArena" aria-pressed="true">Arenamodus</button><button id="bMid" aria-pressed="false">Zentrumsmodus</button></div>
+    <div class="seg" id="arenaArt" role="group" aria-label="Spielart im Arenamodus"><button id="bCoop" aria-pressed="true">Koop</button><button id="bDuel" aria-pressed="false">Duell</button></div>
     <p id="modeInfo"></p>
     <button id="bStart" disabled>Starten</button>
     <button class="alt" data-leave>Verlassen</button>
@@ -129,16 +183,18 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script>
 const $=id=>document.getElementById(id);
 /* Bei jeder neuen Version um 1 erhöhen. Online finden sich nur Spieler mit derselben Nummer */
-const VERSION=10;$('ver').textContent='Version '+VERSION;
-const cv=$('c'),ctx=cv.getContext('2d');
+const VERSION=17;$('ver').textContent='Version '+VERSION;
+const cv=$('c');let ctx=cv.getContext('2d');
 let W,H,S,ox,oy,cols,rows,walls,P,PL=[],E,B,M=[],level=1,lives=3,state='menu',msg='',msgT=0,score=0,mode='solo',round=0,nextE=1,note='',noteT=0;
-let HUD=34;
+let HUD=34,tut=null;
 const WIN=5,MAXL=5,rnd=n=>Math.floor(Math.random()*n),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYPES=[{c:'#9a6a3a',d:'#6b4421',sp:0,fr:2.2,m:1,gold:1},{c:'#c23b3b',d:'#862020',sp:1.5,fr:1.6,m:2,gold:1},{c:'#3a9a4a',d:'#22672d',sp:2.1,fr:1.0,m:3,gold:2},
   /* nur aus Höhlen: flinker Späher und schwerer Panzer (hp = Treffer, z = Größe, gold = Münzen) */
   {c:'#e6b52e',d:'#8f6a10',sp:2.8,fr:2,m:1,gold:1,r:.3,z:.82},{c:'#56606e',d:'#1d232c',sp:.9,fr:1.4,m:2,gold:4,r:.42,z:1.2,hp:5,mh:5},
   /* Wächter in der Mitte */
-  {c:'#7a1f2b',d:'#e0b02e',sp:1.5,fr:1.3,m:60,gold:0,r:.46,z:1.4,hp:100,mh:100}],BOSS=5;
+  {c:'#7a1f2b',d:'#e0b02e',sp:1.5,fr:1.3,m:60,gold:0,r:.46,z:1.4,hp:100,mh:100},
+  /* nur im Arenamodus: Fächerschütze, Raketenpanzer, Scharfschütze (bs = Kugeltempo) */
+  {c:'#0c8599',d:'#064b57',sp:1.7,fr:2.2,m:6,gold:2,art:1},{c:'#d6336c',d:'#7d1640',sp:1.2,fr:2.8,m:2,gold:3,art:2,bs:4.5},{c:'#3b3b46',d:'#e03131',sp:1.3,fr:2.4,m:2,gold:3,art:3,bs:11}],BOSS=5;
 /* Panzerklassen: sp Tempo, mag Kugeln, sh Startschilde, dm Schaden an Blöcken, mi Minen, eig = eigene Minen harmlos, r Größe, z Maßstab */
 const KL=[{n:'Allrounder',d:'Ausgewogen, ohne Schwächen',sp:1,mag:0,sh:0,dm:1,mi:0,r:.36,z:1},
   {n:'Flitzer',d:'25 % schneller und kleiner, aber 1 Kugel weniger und schwach gegen Blöcke',sp:1.25,mag:-1,sh:0,dm:.7,mi:0,r:.31,z:.88},
@@ -171,24 +227,37 @@ const BRANCH={angriff:'Angriff',abwehr:'Abwehr',technik:'Technik',bau:'Minen & B
 const UPS=[
   {id:'magazin',z:'angriff',n:'Magazin',d:'1 Kugel mehr gleichzeitig',k:'+1 Kugel',t:'+1 Kugel',p:[3,5,8,11]},
   {id:'brecher',z:'angriff',n:'Panzerbrecher',d:'50 % mehr Schaden an Blöcken, Höhlen und schweren Panzern',k:'+50 % Schaden an Blöcken',t:'+50 % Schaden',p:[4,8,12]},
-  {id:'tempo',z:'angriff',n:'Schnelle Kugeln',d:'Kugeln fliegen 20 % schneller',k:'Kugeln +20 % schneller',t:'+20 % Tempo',p:[4,7]},
+  {id:'tempo',z:'angriff',n:'Schnelle Kugeln',d:'Kugeln fliegen 20 % schneller',k:'+20 % Tempo',t:'+20 % Tempo',p:[4,7]},
   {id:'abprall',z:'angriff',n:'Abpraller',d:'Kugeln prallen einmal öfter ab',k:'1-mal öfter abprallen',t:'+1 Abprall',p:[5,8]},
-  {id:'lenk',z:'angriff',n:'Lenkkugeln',d:'Kugeln ziehen leicht zum Gegner',k:'ziehen zum Gegner',t:'zielen mit',p:[10,14],q:['tempo',1]},
+  {id:'lenk',z:'angriff',n:'Lenkkugeln',d:'Kugeln gleichen kleine Zielfehler aus',k:'gleichen Zielfehler aus',t:'zielen mit',p:[10,14],q:['tempo',1]},
   {id:'spreng',z:'angriff',n:'Sprengkugeln',d:'Kugeln explodieren beim Einschlag',k:'explodieren beim Einschlag',t:'explodieren',p:[14],q:['brecher',2]},
+  {id:'lader',z:'angriff',n:'Schnelllader',d:'12 % schneller schießen',k:'12 % schneller schießen',t:'',p:[8,12,16],ar:1},
+  {id:'zwilling',z:'angriff',n:'Zwillingsrohr',d:'jeder 3. Schuss ist doppelt, auf Stufe 2 jeder 2.',k:'jeder 3. Schuss doppelt',t:'',p:[25,40],q:['magazin',2],ar:1},
   {id:'panzer',z:'abwehr',n:'Panzerung',d:'1 Schild mehr bei jedem Start',k:'+1 Schild beim Start',t:'+1 Startschild',p:[7,12,16]},
   {id:'schutz',z:'abwehr',n:'Notschutz',d:'nach einem Treffer länger unverwundbar',k:'länger unverwundbar',t:'länger immun',p:[4,7]},
   {id:'repar',z:'abwehr',n:'Selbstreparatur',d:'ohne Schild kommt nach 25 s eines zurück, auf Stufe 2 nach 15 s',k:'Schild kommt von selbst zurück',t:'Schild wächst nach',p:[9,13],q:['panzer',1]},
   {id:'rache',z:'abwehr',n:'Vergeltung',d:'ein getroffener Schild schießt rundum zurück',k:'Schild schießt zurück',t:'schießt zurück',p:[9],q:['panzer',1]},
+  {id:'schraeg',z:'abwehr',n:'Schrägpanzer',d:'jede 10. Kugel prallt wirkungslos ab, je Stufe mehr',k:'10 % prallen ab',t:'',p:[10,15,20],ar:1},
+  {id:'beute',z:'abwehr',n:'Beuteschild',d:'1 Schild nach 12 Abschüssen, auf Stufe 2 nach 9, auf Stufe 3 nach 6',k:'Schild für Abschüsse',t:'',p:[12,18,24],ar:1},
+  {id:'stoer',z:'abwehr',n:'Störfeld',d:'Kugeln der Gegner werden in deiner Nähe 20 % langsamer',k:'bremst Kugeln nahe dir',t:'',p:[14,22],ar:1},
+  {id:'ruest',z:'abwehr',n:'Schildlager',d:'du kannst 1 Schild mehr einsammeln',k:'+1 Schild möglich',t:'',p:[10,16],ar:1},
   {id:'anzug',z:'abwehr',n:'Feueranzug',d:'du hältst im Feuer 1,5 s länger durch',k:'1,5 s länger im Feuer',t:'Feuer +1,5 s',p:[4,7],mid:1},
   {id:'motor',z:'technik',n:'Motor',d:'12 % schneller fahren',k:'12 % schneller',t:'+12 % Tempo',p:[3,6,9,12]},
   {id:'profi',z:'technik',n:'Item-Profi',d:'Items wirken 3 s länger, Laser 1 s',k:'Items +3 s, Laser +1 s',t:'Items +3 s',p:[4,7,10]},
   {id:'magnet',z:'technik',n:'Magnet',d:'zieht Münzen und Items an',k:'zieht Münzen und Items an',t:'zieht Münzen an',p:[3,6]},
   {id:'muenz',z:'technik',n:'Münzmeister',d:'25 % mehr Münzen',k:'25 % mehr Münzen',t:'+25 % Münzen',p:[5,9,14]},
+  {id:'glueck',z:'technik',n:'Glückspilz',d:'Items tauchen 20 % schneller auf',k:'mehr Items',t:'',p:[8,12,16],ar:1},
+  {id:'start',z:'technik',n:'Startpaket',d:'du beginnst jedes Level mit einem zufälligen Item, auf Stufe 2 mit zwei',k:'Item zum Start',t:'',p:[12,20],ar:1},
+  {id:'kalt',z:'technik',n:'Kältekugeln',d:'Treffer halten den Gegner kurz fest',k:'Treffer bremsen',t:'',p:[16,26],q:['profi',1],ar:1},
+  {id:'spuer',z:'technik',n:'Spürgerät',d:'du siehst Gegner auch im Gebüsch',k:'siehst ins Gebüsch',t:'',p:[6],ar:1},
   {id:'safe',z:'technik',n:'Tresor',d:'du verlierst beim Abschuss weniger Münzen',k:'weniger Münzen verlieren',t:'Münzen sichern',p:[4,7],mid:1},
   {id:'leise',z:'technik',n:'Leiser Motor',d:'Computerpanzer bemerken dich später',k:'Gegner merken dich später',t:'schwer zu hören',p:[5,8],mid:1},
   {id:'minen',z:'bau',n:'Minenleger',d:'1 Mine mehr gleichzeitig',k:'+1 Mine',t:'+1 Mine',p:[3,5,8]},
   {id:'kraft',z:'bau',n:'Sprengkraft',d:'Minen wirken weiter und stärker',k:'Minen stärker und weiter',t:'Minen stärker',p:[5,9],q:['minen',1]},
   {id:'eigen',z:'bau',n:'Minenschutz',d:'deine eigenen Minen verletzen dich nicht',k:'eigene Minen harmlos',t:'eigene harmlos',p:[8],q:['minen',1]},
+  {id:'naeher',z:'bau',n:'Nahzünder',d:'Minen explodieren von selbst, wenn ein Gegner nah ist',k:'zündet von selbst',t:'',p:[10],q:['minen',1],ar:1},
+  {id:'split',z:'bau',n:'Splittermine',d:'Minen schleudern 8 Kugeln heraus, auf Stufe 2 12',k:'schleudert Kugeln',t:'',p:[14,20],q:['kraft',1],ar:1},
+  {id:'eismine',z:'bau',n:'Eismine',d:'Minen frieren Gegner im weiten Umkreis 1,5 s ein',k:'friert Gegner ein',t:'',p:[10,15],q:['minen',1],ar:1},
   {id:'maurer',z:'bau',n:'Maurer',d:'3 Mauern mehr Vorrat, schneller Nachschub',k:'+3 Mauern, mehr Nachschub',t:'+3 Mauern',p:[4,7],mid:1},
   {id:'stein',z:'bau',n:'Stabile Mauern',d:'deine Mauern halten 4-mal so viel aus (Stein), auf Stufe 2 13-mal (Stahl)',k:'Stufe 1 Stein, 2 Stahl',t:'halten mehr aus',p:[6,12],mid:1},
   /* nur im mittleren Shop des Modus Zentrum */
@@ -196,14 +265,14 @@ const UPS=[
   {id:'fest',z:'mitte',n:'Festung',d:'sofort 2 Schilde',k:'sofort 2 Schilde',t:'sofort 2 Schilde',p:[6,6,8],mid:1},{id:'leben',z:'mitte',n:'Extraleben',d:'1 Leben mehr, nur in den ersten 8 Minuten',k:'+1 Leben, nur in den ersten 8 Minuten',t:'nur bis Minute 8',p:[14,20],mid:1}],SHOPT=30;
 const UP=Object.fromEntries(UPS.map((u,k)=>[u.id,k])),sk=(o,id)=>o&&o.up?o.up[UP[id]]:0;
 /* Kosten der nächsten Stufe, fehlende Voraussetzung, kaufbar? */
-const cost=(p,k)=>UPS[k].p[p.up[k]],locked=(p,k)=>{const q=UPS[k].q;return q&&sk(p,q[0])<q[1]},inMode=k=>mode==='mid'||!UPS[k].mid,
+const cost=(p,k)=>UPS[k].p[p.up[k]],locked=(p,k)=>{const q=UPS[k].q;return q&&sk(p,q[0])<q[1]},inMode=k=>mode==='mid'?!UPS[k].ar:!UPS[k].mid,
   canBuy=(p,k)=>!!UPS[k]&&inMode(k)&&cost(p,k)!==undefined&&!locked(p,k)&&p.coins>=cost(p,k)&&!(UPS[k].id==='leben'&&midT>=ZT);
 function pay(p,k){const id=UPS[k].id;p.coins-=cost(p,k);p.up[k]++;
   if(id==='panzer')p.sh++;if(id==='fest')p.sh=Math.min(6,p.sh+2);if(id==='leben')p.lv++;if(id==='maurer')p.br+=3}
 /* Münzen gutschreiben, Münzmeister sammelt Bruchteile */
 function gain(p,v){p.part+=v*.25*sk(p,'muenz');const e=Math.floor(p.part+1e-9);p.part-=e;p.coins+=v+e}
 /* Modus Zentrum: alle RING Sekunden rückt ein Feuerring nach innen, nach RINGS Ringen bleibt nur der Raum in der Mitte, danach brennt alles. Ab ZT hat jeder nur noch ein Leben */
-const ZT=480,RING=120,RINGS=5,COIN=20,MODES={coop:'Koop',duel:'Duell',mid:'Zentrum'};
+const ZT=480,RING=120,RINGS=5,COIN=20,MODES={coop:'Arenamodus, Koop',duel:'Arenamodus, Duell',mid:'Zentrumsmodus'};
 /* Mauerbau im Modus Zentrum: Vorrat, Sekunden je neuem Ziegel */
 const STOCK=5,REFILL=3;
 let built=new Set(),wallReq=false,midT=0,buyN=0,buyK=0,barKey='';
@@ -219,7 +288,8 @@ const touch=()=>phone,
   wantTurn=()=>(phone||coarse())&&state!=='menu'&&innerWidth<innerHeight;
 function resize(){
   const r=$('safe').getBoundingClientRect(),d=window.devicePixelRatio||1,a=$('app').style;
-  turned=wantTurn();W=turned?r.height:r.width;H=turned?r.width:r.height;HUD=touch()?26:34;
+  turned=wantTurn();W=turned?r.height:r.width;H=turned?r.width:r.height;HUD=tut?(touch()?46:52):touch()?26:34;
+  $('tut').style.height=HUD+'px';$('tut').classList.toggle('sm',W<900);
   a.width=W+'px';a.height=H+'px';a.transform=turned?`translateX(${r.width}px) rotate(90deg)`:'none';
   $('ui').classList.toggle('low',H<480);
   $('hint').hidden=!((phone||coarse())&&innerWidth<innerHeight);
@@ -487,9 +557,9 @@ function towerTick(dt){
 function frost(b){fx.push({x:b.x,y:b.y,t:.3,m:.3,r:1.6});for(const t of[...PL,...E])if(t!==b.own&&!t.dead&&t.k!==BOSS&&Math.hypot(t.x-b.x,t.y-b.y)<1.8)t.fz=Math.max(t.fz||0,PL.includes(t)?2:1)}
 /* Angriffe des Wächters im Wechsel: Fächer, Lenkraketen, Fächer, Rundumschlag; unter halber Kraft schneller */
 function bossFire(e){const w=e.w=(e.w||0)+1,n=B.length;
-  if(w%4===0)for(let i=0;i<14;i++)fire(e,e,5,i*.4488);
-  else if(w%4===2)for(const o of[-.5,0,.5]){fire(e,e,4.5,o,0);Object.assign(B[B.length-1],{big:2,ex:1,ho:1})}
-  else for(const o of[-.4,-.2,0,.2,.4])fire(e,e,6.5,o);
+  if(w%4===0){const k=arena()&&level<10?8:14;for(let i=0;i<k;i++)fire(e,e,5,i*6.2832/k)}
+  else if(w%4===2)for(const o of arena()&&level<10?[0]:[-.5,0,.5]){fire(e,e,4.5,o,0);Object.assign(B[B.length-1],{big:2,ex:1,ho:1})}
+  else for(const o of arena()&&level<10?[-.3,0,.3]:[-.4,-.2,0,.2,.4])fire(e,e,arena()&&level<10?5.5:6.5,o);
   for(const b of B.slice(n)){b.safe=1;b.dm=.5}
   e.cd=(e.hp<e.mh/2?.75:e.fr)+Math.random()*.4}
 /* Wächter besiegt: Schatz rundum verteilen */
@@ -598,7 +668,7 @@ function botInput(p,dt){
     if(b.cd<=0&&Math.abs(adiff(want,i.t))<.1&&(!f||b.seen>(hard?BOT.react:.15))){i.fire=true;b.cd=!f?.28:hard?BOT.pause[0]+Math.random()*(BOT.pause[1]-BOT.pause[0]):.35;b.err=(Math.random()-.5)*(hard?BOT.err:.15)}}
 }
 /* Kauf auf einem Shop-Feld, das Spiel läuft dabei weiter */
-const offered=(s,k)=>(UPS[k].z==='mitte')===!!s.big;
+const offered=(s,k)=>!UPS[k].ar&&(UPS[k].z==='mitte')===!!s.big;
 function buyAt(p,k){if(k>=UPS.length){if(mode==='mid'&&state==='play'&&!p.dead)upTower(p,k-UPS.length);return}const s=mode==='mid'&&state==='play'&&!p.dead&&shopAt(p);if(s&&UPS[k]&&offered(s,k)&&canBuy(p,k))pay(p,k)}
 /* Alle Karten eines Shops füllen: show = welche Skills, off = gerade gesperrt, w = Breite */
 const DECK={bar:[],cards:[]};
@@ -628,6 +698,61 @@ function renderBar(){
   el.hidden=false;el.style.width=w+'px';el.style.left=(W-w)/2+'px';
   el.style.top=(top?oy+rows*S-el.offsetHeight:oy)+'px';
 }
+/* Arenamodus: Gegner werden mit jedem Level stärker, ohne Obergrenze bei Zahl und Treffern.
+   AB = ab welchem Level welche Art auftaucht; RES = Verstärkung, die nachrückt, sobald Platz ist */
+const AB={3:4,4:6,6:7,7:9,8:11},NEU={4:'Späher',6:'schwere Panzer',7:'Fächerschützen',9:'Raketenpanzer',11:'Scharfschützen'},arena=()=>mode==='solo'||mode==='coop';
+let RES=[],resT=0;
+const bossLevel=l=>l%5===0,maxFoes=()=>level<5?14:Math.min(14,6+Math.floor(level/4)+Math.floor(Math.max(0,level-10)/3));
+function wave(l){
+  const pool=l<3?[0,1]:l<6?[0,1,2]:l<10?[1,2,2]:[2];for(const k in AB)if(l>=AB[k])pool.push(+k,...(l>=AB[k]+6?[+k]:[]));
+  let n=l+PL.length+(l<10?0:5)+Math.max(0,l-10);const out=[];
+  if(bossLevel(l)){n=Math.ceil(n*(l<10?.2:l<15?.35:.65));for(let i=0;i<1+Math.floor(l/30);i++)out.push(BOSS)}
+  while(n-->0)out.push(pool[rnd(pool.length)]);return out}
+function arenaFoe(k,x,y,cd){
+  const T=TYPES[k],q=Math.max(0,level-4),h=Math.max(0,level-10),boss=k===BOSS,hp=boss?5*level-5+12*h:(T.hp||1)+(Math.floor(q/6)+Math.floor(h*.7))*(T.hp?2:1);
+  foe(k,x,y,{cd,sp:T.sp*Math.min(1.45,1+q*.012+h*.01),hu:boss&&level>=10||Math.random()<(level<10?(level-3)*.08:.6+h*.15),far:FAR[k]+Math.random(),fr:boss?(level<10?4.2:Math.max(1,3.2-level*.06-h*.08)):T.fr*Math.max(.35,1-q*.01-h*.045),m:T.m+(T.art?0:Math.min(3,Math.floor(q/8))),
+    bs:(T.bs||(T.m===3?8:5.5))*Math.min(1.3,1+q*.012),lead:Math.min(.95,q*.03+h*.12),hp,mh:hp>1?hp:0});
+}
+/* Verstärkung: rückt weit weg von allen Spielern nach */
+function reserve(dt){
+  if(!RES.length||E.length>=maxFoes()||(resT-=dt)>0)return;resT=1;
+  for(let q=0;q<60;q++){const x=rnd(cols),y=rnd(rows);
+    if(!okCells.has(y*cols+x)||wallAt(x,y)||E.some(e=>Math.hypot(e.x-x-.5,e.y-y-.5)<1.5)||PL.some(p=>!p.dead&&Math.hypot(p.x-x-.5,p.y-y-.5)<(q<40?8:6)))continue;
+    arenaFoe(RES.shift(),x,y,1.5);fx.push({x:x+.5,y:y+.5,t:.5,m:.5,r:1});return}}
+/* Schuss eines Arena-Gegners je nach Art */
+function foeFire(e){
+  for(const o of e.art===1?[-.25,0,.25]:[0]){fire(e,e,e.bs,o,e.art===3?2:e.art===2?0:1);if(e.art===2)Object.assign(B[B.length-1],{big:2,ex:1,ho:1,safe:1})}
+  e.cd=e.fr+Math.random()*Math.max(.4,1-level*.03)}
+/* Jäger fahren gezielt an: Jeder nimmt sich eine eigene Seite des Spielers vor und hält den Abstand, der zu seiner Waffe passt.
+   Ziegel im Weg schießt er frei. Ab Level 4 jagen einzelne, ab Level 13 alle */
+const FAR=[4,4,3.5,2.5,3,4,3,5,7.5];
+function route(e,T){
+  if((e.sw=(e.sw||0)-1)<0){e.sw=6+rnd(6);e.sl=e.id*2.4+Math.random()}
+  let g=Math.floor(T.y)*cols+Math.floor(T.x);
+  for(let d=e.far;d>1.4;d-=.7){const x=T.x+Math.cos(e.sl)*d,y=T.y+Math.sin(e.sl)*d;if(!wallAt(Math.floor(x),Math.floor(y))&&!wet(x,y)&&los(x,y,T.x,T.y)){g=Math.floor(y)*cols+Math.floor(x);break}}
+  const{prev,s}=field(e),l=[];for(let k=g;k!==s&&k>=0;k=prev[k])l.unshift(k);return l}
+function hunt(e,T,hid,see,td,dt){
+  if(!e.hu||hid){e.bl=null;return false}
+  if(see)e.bl=null;const ox=e.x,oy=e.y;
+  if(e.dg>0)e.dg-=dt;
+  else{
+    if((e.pt=(e.pt||0)-dt)<=0){e.pt=.4+Math.random()*.3;e.path=route(e,T)}
+    while(e.path.length&&Math.hypot(e.path[0]%cols+.5-e.x,Math.floor(e.path[0]/cols)+.5-e.y)<.22)e.path.shift();
+    const k=e.path[0],a=Math.atan2(T.y-e.y,T.x-e.x);
+    if((e.fl=(e.fl||0)-dt)<=0){e.fl=.6+Math.random();e.sd=rnd(2)*2-1}
+    if(see&&td<e.far-1)e.dir=a+Math.PI+e.sd*.7;
+    else if(k===undefined)e.dir=a+e.sd*1.57;
+    else{const x=k%cols,y=Math.floor(k/cols);if(soft(x,y)){e.bl=see?null:[x+.5,y+.5];e.a=turn(e.a,Math.atan2(y+.5-e.y,x+.5-e.x),dt*6);return true}
+      e.bl=null;e.dir=Math.atan2(y+.5-e.y,x+.5-e.x)}}
+  e.a=turn(e.a,e.dir,dt*7);move(e,Math.cos(e.dir)*e.sp*dt,Math.sin(e.dir)*e.sp*dt);
+  if(Math.hypot(e.x-ox,e.y-oy)<e.sp*dt*.3){e.sd=-(e.sd||1);e.dg=0;e.pt=Math.min(e.pt||0,.1)}
+  return true}
+/* ab Level 8 weichen sie Kugeln immer öfter aus */
+function evade(e,dt){
+  if(level<8||!e.sp||e.k===BOSS||(e.ev=(e.ev||0)-dt)>0)return;e.ev=.12;
+  for(const o of B){if(!PL.includes(o.own))continue;const vv=o.vx*o.vx+o.vy*o.vy,rx=e.x-o.x,ry=e.y-o.y,t=(rx*o.vx+ry*o.vy)/vv;if(t<=0||t>.6)continue;
+    const mx=rx-o.vx*t,my=ry-o.vy*t;if(Math.hypot(mx,my)>.6)continue;
+    e.ev=.45;if(Math.random()<Math.min(.8,Math.max(0,level-7)*.03+Math.max(0,level-10)*.05)){const g=mx*-o.vy+my*o.vx<0?-1:1;e.dir=Math.atan2(o.vx*g,-o.vy*g);e.mt=e.dg=.35}return}}
 function newLevel(){
   if(mode==='mid')return newMid();
   [cols,rows]=fit(FMT);round++;TER=new Uint8Array(0);TU=[];theme=(mode==='duel'?round:level-1)%4;
@@ -644,15 +769,15 @@ function newLevel(){
   paint(sp[0],(x,y,kind)=>kind===WATER&&sp.some(([a,b])=>Math.hypot(a-x,b-y)<3));ok=reach(sp[0]);
   PL.forEach((p,i)=>{const[x,y]=sp[i],a=mode==='duel'?Math.atan2(rows/2-y,cols/2-x):-Math.PI/2;
     if(mode==='duel'||p.dead)p.pw=noPw();p.pw[4]=0;
-    Object.assign(p,{x:x+.5,y:y+.5,a,t:a,cd:0,dead:0,sh:sk(p,'panzer')+kl(p).sh,vx:0,vy:0,rk:0,inv:0});p.inp.fire=p.inp.mine=false});
+    Object.assign(p,{x:x+.5,y:y+.5,a,t:a,cd:0,dead:0,sh:sk(p,'panzer')+kl(p).sh,vx:0,vy:0,rk:0,inv:0});p.inp.fire=p.inp.mine=false;
+    if(arena())for(let l=[0,1,2,3,4,5,6,7],i=sk(p,'start');i>0;i--)use(p,l.splice(rnd(l.length),1)[0])});
   E=[];B=[];M=[];I=[];itemT=4+Math.random()*3;coinT=2;coinLeft=10;okCells=ok;
-  const cnt=mode==='duel'?0:Math.min(level+PL.length+Math.max(0,level-4),14);
-  for(let i=0;i<cnt;i++){
+  RES=mode==='duel'?[]:wave(level);resT=2;
+  for(let i=Math.min(RES.length,maxFoes());i>0;i--){
     for(let tr=0;tr<80;tr++){
       const x=rnd(cols),y=rnd(Math.floor(rows*.55));
       if(!ok.has(y*cols+x)||wallAt(x,y)||E.some(e=>Math.hypot(e.x-x-.5,e.y-y-.5)<2)||PL.some(p=>Math.hypot(p.x-x-.5,p.y-y-.5)<6))continue;
-      const mx=Math.min(2,Math.floor((level+1)/2)),k=rnd(mx+1);
-      E.push({id:nextE++,k,x:x+.5,y:y+.5,a:Math.PI/2,t:Math.PI/2,cd:1+Math.random()*1.5,r:.36,mt:0,dir:Math.random()*6.28,...TYPES[k]});break}
+      arenaFoe(RES.shift(),x,y,1+Math.random()*1.5);break}
   }
   layout();
 }
@@ -672,16 +797,19 @@ function turn(a,b,s){return a+cl(adiff(b,a),-s,s)}
 /* Eigenschaften der Kugeln: dm = Schaden an Blöcken, big = schwere Kugel, safe = trifft den Schützen nicht, ho = Lenkung, ex = Sprengkugel */
 function fire(t,own,sp,off=0,max=1,side=0){const c=Math.cos(t.t+off),s=Math.sin(t.t+off);
   sp*=1+.2*sk(own,'tempo');t.vis=.8;
-  B.push({x:t.x+c*.6-s*side,y:t.y+s*.6+c*side,vx:c*sp,vy:s*sp,b:0,max,age:0,own,dm:kl(own).dm+.5*sk(own,'brecher'),big:own.pw&&own.pw[7]?1:0,ho:sk(own,'lenk'),ex:sk(own,'spreng')});}
+  B.push({x:t.x+c*.6-s*side,y:t.y+s*.6+c*side,vx:c*sp,vy:s*sp,b:0,max,age:0,own,dm:kl(own).dm+.5*sk(own,'brecher'),big:own.pw&&own.pw[7]?1:0,ho:sk(own,'lenk'),li:mode!=='mid'&&sk(own,'lenk')?1:0,ex:sk(own,'spreng')});}
 const around=(p,n,max)=>{for(let i=0;i<n;i++){fire(p,p,7,i*6.2832/n,max);B[B.length-1].safe=1}},
   dmg=b=>{const d=(b.dm||1)*(b.big&&b.big<3?4:1),f=Math.floor(d);return f+(Math.random()<d-f?1:0)},
-  friend=(o,t)=>mode==='coop'&&PL.includes(o)&&PL.includes(t);
+  foes=(o,t)=>arena()&&level>9&&!PL.includes(o)&&!PL.includes(t),friend=(o,t)=>mode==='coop'&&PL.includes(o)&&PL.includes(t)||foes(o,t);
 /* Sprengkugel: trifft auch Nachbarblöcke und Panzer dicht daneben */
 function burst(b){if(!b.ex||b.done)return;b.done=1;fx.push({x:b.x,y:b.y,t:.3,m:.3,r:.8});
   const X=Math.floor(b.x),Y=Math.floor(b.y);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(soft(X+i,Y+j))crack(X+i,Y+j);
   for(const t of[...PL,...E])if(t!==b.own&&!t.dead&&!friend(b.own,t)&&Math.hypot(t.x-b.x,t.y-b.y)<.9)hurt(t)}
-function steer(b,dt){let T=null,d=5.5;for(const t of[...PL,...E]){if(t===b.own||t.dead||friend(b.own,t)||t.pw&&t.pw[6]||lurks(t,b.x,b.y))continue;const e=Math.hypot(t.x-b.x,t.y-b.y);if(e<d&&los(b.x,b.y,t.x,t.y)){d=e;T=t}}
-  if(!T)return;const v=Math.hypot(b.vx,b.vy),a=turn(Math.atan2(b.vy,b.vx),Math.atan2(T.y-b.y,T.x-b.x),dt*1.5*b.ho);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v}
+function steer(b,dt){let T=null,d=b.li?4:5.5;const dir=Math.atan2(b.vy,b.vx);for(const t of[...PL,...E]){if(t===b.own||t.dead||friend(b.own,t)||t.pw&&t.pw[6]||lurks(t,b.x,b.y))continue;const e=Math.hypot(t.x-b.x,t.y-b.y);
+    /* Lenkkugeln außerhalb des Zentrums (li): nur, was fast genau vor ihnen liegt */
+    if(b.li&&Math.abs(adiff(Math.atan2(t.y-b.y,t.x-b.x),dir))>.3)continue;
+    if(e<d&&los(b.x,b.y,t.x,t.y)){d=e;T=t}}
+  if(!T)return;const v=Math.hypot(b.vx,b.vy),a=turn(Math.atan2(b.vy,b.vx),Math.atan2(T.y-b.y,T.x-b.x),dt*(b.li?.35:1.5)*b.ho);b.vx=Math.cos(a)*v;b.vy=Math.sin(a)*v}
 function beamEnd(p){let x=p.x,y=p.y;const c=Math.cos(p.t)*.05,s=Math.sin(p.t)*.05;
   for(let i=0;i<800&&!wallAt(Math.floor(x+c),Math.floor(y+s));i++){x+=c;y+=s}return[x,y]}
 function laser(p,dt){
@@ -696,7 +824,7 @@ function items(dt){
   itemT-=dt;coinT-=dt;
   if(mode!=='mid'&&(itemT<=0||coinT<=0)){
     const free=[...okCells].filter(k=>!wallAt(k%cols,Math.floor(k/cols))).map(k=>({x:k%cols+.5,y:Math.floor(k/cols)+.5})).filter(c=>![...PL.filter(p=>!p.dead),...I].some(o=>Math.hypot(o.x-c.x,o.y-c.y)<2)),n=I.filter(i=>i.k===COIN).length;
-    if(itemT<=0){itemT=6+Math.random()*4;if(I.length-n<5&&free.length)I.push({...free[rnd(free.length)],k:randItem(),t:14})}
+    if(itemT<=0){itemT=(6+Math.random()*4)*.8**Math.max(...PL.map(p=>sk(p,'glueck')));if(I.length-n<5&&free.length)I.push({...free[rnd(free.length)],k:randItem(),t:14})}
     /* Münzen: begrenzt je Level, damit man sie nicht endlos sammeln kann */
     else{coinT=2.5+Math.random()*2;if(n<5&&coinLeft>0&&free.length){coinLeft--;I.push({...free[rnd(free.length)],k:COIN,v:Math.random()<.8?1:2,t:18})}}}
   for(const i of I){i.t-=dt;
@@ -705,8 +833,9 @@ function items(dt){
     if(p){i.t=0;if(i.k===COIN)gain(p,i.v);else{use(p,i.k);p.got++;p.gk=i.k}}}
   I=I.filter(i=>i.t>0);
 }
+const addSh=(p,n)=>p.sh=Math.max(p.sh,Math.min(MAXSH+sk(p,'ruest'),p.sh+n));
 function use(p,k){
-  const shield=n=>p.sh=Math.max(p.sh,Math.min(MAXSH,p.sh+n));
+  const shield=n=>addSh(p,n);
   if(k===SHIELD)shield(1);
   else if(k===ROCKET){p.rk=14;p.rkT=0}
   else if(ITEMS[k].s)p.pw[k]=ITEMS[k].s+(k===3?0:3*sk(p,'profi'));
@@ -794,7 +923,7 @@ function drive(p,dt){
   /* auf Eis rutscht der Panzer nach, sonst folgt er sofort */
   {const k=terAt(p.x,p.y)===EIS?1-Math.exp(-dt*(p.bot?6:2.4)):1;p.vx+=(gx-p.vx)*k;p.vy+=(gy-p.vy)*k;if(Math.hypot(p.vx,p.vy)>.03)move(p,p.vx*dt,p.vy*dt)}
   p.vis=Math.max(0,p.vis-dt);
-  if(p.rk>0&&(p.rkT-=dt)<=0){p.rk--;p.rkT=.13;fire(p,p,6.5,(Math.random()-.5)*.9,0);Object.assign(B[B.length-1],{big:2,ex:1,ho:2,safe:1,tw:1})}
+  if(p.rk>0&&(p.rkT-=dt)<=0){p.rk--;p.rkT=.13;fire(p,p,6.5,(Math.random()-.5)*.9,0);Object.assign(B[B.length-1],{big:2,ex:1,ho:2,li:0,safe:1,tw:1})}
   if(i.t!==null)p.t=i.t;
   p.cd-=dt;
   p.inv=Math.max(0,p.inv-dt);p.fz=Math.max(0,p.fz-dt);
@@ -803,7 +932,8 @@ function drive(p,dt){
   if(i.fire){i.fire=false;
     if(w[3]){w[3]=0;w[4]=LASER+sk(p,'profi')}
     else if(!w[4]&&p.cd<=0&&B.filter(b=>b.own===p&&!b.tw).length<(4+kl(p).mag+sk(p,'magazin')+2*sk(p,'schnell'))*(w[0]?2:1)*(w[2]?3:1)*(sk(p,'doppel')?2:1)){
-      for(const o of w[2]?[-.22,0,.22]:[0])for(const d of sk(p,'doppel')?[-.12,.12]:[0])fire(p,p,7,o,bounces(p),d);p.cd=(w[0]?.09:.18)*[1,.6,.45][sk(p,'schnell')]}}
+      for(const o of w[2]?[-.22,0,.22]:[0])for(const d of sk(p,'doppel')?[-.12,.12]:[0])fire(p,p,7,o,bounces(p),d);p.cd=(w[0]?.09:.18)*[1,.6,.45][sk(p,'schnell')]*.88**sk(p,'lader');
+      const zw=sk(p,'zwilling');if(zw&&(p.sn=(p.sn||0)+1)%(4-zw)===0){B[B.length-1].x+=Math.sin(p.t)*.12;B[B.length-1].y-=Math.cos(p.t)*.12;fire(p,p,7,0,bounces(p),.12);B[B.length-1].tw=1}}}
   if(w[4])laser(p,dt);
   if(i.mine){i.mine=false;layMine(p)}
   if(i.wall){i.wall=false;if(mode==='mid')buildWall(p)}
@@ -816,7 +946,7 @@ function update(dt){
   if(role==='guest'){guestUpdate(dt);return}
   if(state==='between'){msgT-=dt;fireReq=mineReq=wallReq=towReq=false;if(msgT<=0)state='play';return}
   if(state==='shop'){shopT-=dt;fx.forEach(f=>f.t-=dt);fx=fx.filter(f=>f.t>0);
-    if(PL.every(p=>p.done)||shopT<=0){next(nextMsg);show(null)}return}
+    if(PL.every(p=>p.done)||shopT<=0){if(tut)tutSet(tut.n+1);else next(nextMsg);show(null)}return}
   if(state!=='play')return;
   P.inp=localInput();
   for(const p of PL)if(!p.dead){if(p.bot)botInput(p,dt);drive(p,dt)}
@@ -827,13 +957,14 @@ function update(dt){
     /* Rivalen mit letztem Leben verschonen, bis sie losziehen: sonst wäre eine Runde zu zweit manchmal sofort vorbei */
     let T=null,td=1e9,hid=true;for(const p of PL){if(p.dead||spared(p)||p.pw[6])continue;const d=Math.hypot(p.x-e.x,p.y-e.y),h=lurks(p,e.x,e.y);if(hid&&!h||h===hid&&d<td){td=d;T=p;hid=h}}
     if(!T)continue;
-    e.cd-=dt;const want=hid?e.dir:Math.atan2(T.y-e.y,T.x-e.x);e.t=turn(e.t,want,dt*(e.k===BOSS?3:1.5+level*.15));
+    e.cd-=dt;const ld=e.lead?td/e.bs*e.lead:0,want=hid?e.dir:e.bl?Math.atan2(e.bl[1]-e.y,e.bl[0]-e.x):Math.atan2(T.y+T.vy*ld-e.y,T.x+T.vx*ld-e.x);if(arena())evade(e,dt);e.t=turn(e.t,want,dt*(e.k===BOSS?3:1.5+level*.15));
     /* wird der Wächter 8 Sekunden nicht getroffen, erholt er sich */
-    if(e.k===BOSS&&(e.calm=(e.calm||0)+dt)>8)e.hp=Math.min(e.mh,e.hp+4*dt);
+    if(e.k===BOSS&&mode==='mid'&&(e.calm=(e.calm||0)+dt)>8)e.hp=Math.min(e.mh,e.hp+4*dt);
     const see=!hid&&(mode!=='mid'||td<(e.k===BOSS?10:8)-2*sk(T,'leise'))&&los(e.x,e.y,T.x,T.y);
-    if(see&&e.cd<=0&&Math.abs(adiff(want,e.t))<.15&&B.filter(b=>b.own===e).length<e.m){
-      if(e.k===BOSS)bossFire(e);else{fire(e,e,e.m===3?8:5.5);e.cd=e.fr+Math.random()}}
-    if(e.sp){e.mt-=dt;if(e.mt<=0){e.mt=.8+Math.random()*1.6;
+    if((see||e.bl)&&e.cd<=0&&Math.abs(adiff(want,e.t))<.15&&B.filter(b=>b.own===e).length<e.m){
+      if(e.k===BOSS){const f=e.fr;bossFire(e);if(arena())e.cd=(e.hp<e.mh/2?.7:1)*f+Math.random()*.4}else if(arena())foeFire(e);else{fire(e,e,e.m===3?8:5.5);e.cd=e.fr+Math.random()}}
+    if(arena()&&e.sp&&hunt(e,T,hid,see,td,dt));
+    else if(e.sp){e.mt-=dt;if(e.mt<=0){e.mt=.8+Math.random()*1.6;
         e.dir=mode==='mid'&&Math.hypot(e.x-e.hx,e.y-e.hy)>(e.lr||2)?Math.atan2(e.hy-e.y,e.hx-e.x):(see&&Math.random()<.5)?want+(Math.random()-.5)*1.6:Math.random()*6.28}
       const ox_=e.x,oy_=e.y;e.a=turn(e.a,e.dir,dt*6);
       move(e,Math.cos(e.dir)*e.sp*dt,Math.sin(e.dir)*e.sp*dt);
@@ -841,13 +972,13 @@ function update(dt){
     else e.a=e.t;
   }
   for(const e of E)if(level>=3&&e.m>=2&&Math.random()<dt*.06&&!M.some(m=>m.own===e))layMine(e);
-  for(const m of M){if(!m.dead){m.t-=dt;if(m.t<=0)blast(m)}}
+  for(const m of M){if(!m.dead){m.t-=dt;if(m.t<=0||m.t<6.3&&sk(m.own,'naeher')&&[...PL,...E].some(t=>t!==m.own&&!t.dead&&!friend(m.own,t)&&Math.hypot(t.x-m.x,t.y-m.y)<1.1))blast(m)}}
   // bullets
   for(const b of B){
     if(b.ho)steer(b,dt);
-    b.age+=dt;const st=Math.ceil(Math.hypot(b.vx,b.vy)*dt/.15);
+    b.age+=dt;const slow=mode!=='mid'&&PL.reduce((m,p)=>!p.dead&&p!==b.own&&!friend(b.own,p)&&Math.hypot(p.x-b.x,p.y-b.y)<2.5?Math.max(m,sk(p,'stoer')):m,0),bt=dt*(1-.2*slow),st=Math.ceil(Math.hypot(b.vx,b.vy)*bt/.15);
     for(let i=0;i<st&&!b.dead;i++){
-      const nx=b.x+b.vx*dt/st,ny=b.y+b.vy*dt/st;
+      const nx=b.x+b.vx*bt/st,ny=b.y+b.vy*bt/st;
       if(soft(Math.floor(nx),Math.floor(ny))){b.dead=1;crack(Math.floor(nx),Math.floor(ny),dmg(b));burst(b)}
       else if(wallAt(Math.floor(nx),Math.floor(ny))===CAVE){b.dead=1;if(PL.includes(b.own))hitCave(Math.floor(nx),Math.floor(ny),dmg(b))}
       else if(wallAt(Math.floor(nx),Math.floor(ny))>=TOWER){b.dead=1;hitTower(Math.floor(nx),Math.floor(ny),dmg(b),b.own)}
@@ -859,8 +990,9 @@ function update(dt){
       }else{b.x=nx;b.y=ny}
       if(!b.dead)for(const t of [...PL,...E]){
         if(t.dead||(t===b.own&&(b.safe||b.age<.2)))continue;
-        if(mode==='coop'&&t!==b.own&&PL.includes(t)&&PL.includes(b.own))continue;
-        if(Math.hypot(t.x-b.x,t.y-b.y)<t.r+(b.big?.16:.06)){b.dead=1;if(b.own!==t&&PL.includes(b.own)||!spared(t))hurt(t,Math.max(1,dmg(b)));burst(b);break}}
+        if(foes(b.own,t)||t!==b.own&&friend(b.own,t))continue;
+        if(Math.hypot(t.x-b.x,t.y-b.y)<t.r+(b.big?.16:.06)){b.dead=1;if(PL.includes(t)&&t!==b.own&&!t.inv&&Math.random()<.1*sk(t,'schraeg'))fx.push({x:b.x,y:b.y,t:.2,m:.2,r:.3});
+          else if(b.own!==t&&PL.includes(b.own)||!spared(t)){hurt(t,Math.max(1,dmg(b)));if(!t.dead&&t.k!==BOSS&&E.includes(t)&&sk(b.own,'kalt'))t.fz=Math.max(t.fz||0,.25*sk(b.own,'kalt'))}burst(b);break}}
       if(!b.dead)for(const m of M)if(!m.dead&&Math.hypot(m.x-b.x,m.y-b.y)<.25){b.dead=1;blast(m)}
     }
   }
@@ -868,9 +1000,10 @@ function update(dt){
     if(!B[i].dead&&!B[j].dead&&!(B[i].own===B[j].own&&B[i].age<.3&&B[j].age<.3)&&Math.hypot(B[i].x-B[j].x,B[i].y-B[j].y)<.15)B[i].dead=B[j].dead=1;
   for(const b of B)if(b.dead&&b.big===3)frost(b);
   B=B.filter(b=>!b.dead);M=M.filter(m=>!m.dead);
-  const before=E.length;if(mode==='mid')for(const e of E)if(e.dead){if(e.k===BOSS)bossLoot(e);else coin(e.x,e.y,e.gold)}
-  E=E.filter(e=>!e.dead);score+=(before-E.length)*100;if(mode!=='mid')for(const p of PL)gain(p,before-E.length);
+  const before=E.length,bk=E.filter(e=>e.dead&&e.k===BOSS).length;if(mode==='mid')for(const e of E)if(e.dead){if(e.k===BOSS)bossLoot(e);else coin(e.x,e.y,e.gold)}
+  E=E.filter(e=>!e.dead);score+=(before-E.length)*100;if(mode!=='mid')for(const p of PL){gain(p,before-E.length+9*bk);const q=sk(p,'beute');if(q&&!p.dead&&(p.bz=(p.bz||0)+before-E.length)>=15-3*q){p.bz=0;addSh(p,1)}}if(arena())reserve(dt);
   fx.forEach(f=>f.t-=dt);fx=fx.filter(f=>f.t>0);
+  if(tut){tutTick(dt);return}
   if(mode==='mid'){midTick(dt);return}
   const alive=PL.filter(p=>!p.dead);
   if(mode==='duel'){
@@ -881,7 +1014,7 @@ function update(dt){
     openShop(w?'Runde für '+TEAM[w.ci].n:'Unentschieden','Nächste Runde');
   }
   else if(!alive.length){lives--;if(lives<=0){state='over';showOver()}else next('Getroffen! Nochmal Level '+level)}
-  else if(!E.length){level++;const h=lives<MAXL;if(h)lives++;for(const p of PL)gain(p,3);openShop('Level '+(level-1)+' geschafft!','Level '+level+(h?' · +1 ♥':''))}
+  else if(!E.length&&!RES.length){level++;const h=lives<MAXL;if(h)lives++;for(const p of PL)gain(p,3);openShop('Level '+(level-1)+' geschafft!','Level '+level+(bossLevel(level)?' · Wächter!':NEU[level]?' · Neu: '+NEU[level]:'')+(h?' · +1 ♥':''))}
 }
 function openShop(title,then){state='shop';msg=title;nextMsg=then;shopT=role?SHOPT:Infinity;for(const p of PL)p.done=0}
 function purchase(p,k){if(p.done)return;if(k<0)p.done=1;else if(UPS[k]&&UPS[k].z!=='mitte'&&canBuy(p,k))pay(p,k)}
@@ -909,12 +1042,14 @@ function hurt(t,n=1){if(t.dead||t.inv>0)return;
   t.dead=1;boom(t)}
 function layMine(o){if(M.filter(m=>m.own===o).length<maxMines(o))M.push({x:o.x,y:o.y,t:7,own:o})}
 function blast(m){if(m.dead)return;m.dead=1;const kr=sk(m.own,'kraft'),R=1.4+.5*kr+(kl(m.own).eig?.3:0);fx.push({x:m.x,y:m.y,t:.6,m:.6,r:R+.1});
-  for(const t of [...PL,...E])if(!t.dead&&!(t===m.own&&(sk(t,'eigen')||kl(t).eig))&&Math.hypot(t.x-m.x,t.y-m.y)<R)hurt(t,3+kr);
+  for(const t of [...PL,...E])if(!t.dead&&!foes(m.own,t)&&!(t===m.own&&(sk(t,'eigen')||kl(t).eig))&&Math.hypot(t.x-m.x,t.y-m.y)<R)hurt(t,3+kr);
+  for(let n=sk(m.own,'split')?4+4*sk(m.own,'split'):0,i=0;i<n;i++){fire({x:m.x,y:m.y,t:i*6.2832/n},m.own,7,0,0);Object.assign(B[B.length-1],{safe:1,tw:1,age:.31,sp:1})}
+  if(sk(m.own,'eismine'))for(const t of[...PL,...E])if(t!==m.own&&!t.dead&&t.k!==BOSS&&!friend(m.own,t)&&Math.hypot(t.x-m.x,t.y-m.y)<R+1.5)t.fz=Math.max(t.fz||0,1.5*sk(m.own,'eismine'));
   if(mode==='mid')for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(Math.hypot(x+.5-m.x,y+.5-m.y)<R+.1&&soft(x,y))crack(x,y,10+6*kr);
   if(mode==='mid'&&PL.includes(m.own))for(const c of[...CAVES])if(Math.max(Math.abs(c.x+.5-m.x),Math.abs(c.y+.5-m.y))<R+1.2)hitCave(c.x,c.y,20+12*kr);
   for(const t of[...TU])if(Math.hypot(t.x+.5-m.x,t.y+.5-m.y)<R+.2)hitTower(t.x,t.y,8+4*kr,m.own);
   for(const o of M)if(!o.dead&&Math.hypot(o.x-m.x,o.y-m.y)<1.4)blast(o);
-  B.forEach(b=>{if(Math.hypot(b.x-m.x,b.y-m.y)<1.4)b.dead=1})}
+  B.forEach(b=>{if(!b.sp&&Math.hypot(b.x-m.x,b.y-m.y)<1.4)b.dead=1})}
 let fx=[];function boom(t){fx.push({x:t.x,y:t.y,t:.5,m:.5})}
 
 /* Online: Der Gastgeber rechnet das Spiel, die anderen schicken Eingaben und bekommen den Spielstand. */
@@ -977,6 +1112,7 @@ function joinRelay(my,c,i=0){
 function leave(text=''){
   sess++;if(hostConn&&hostConn.relay)hostConn.close();for(const c of conns.values())if(c.conn.relay)c.conn.close();for(const b of buses)b.close();buses=[];
   const p=peer;peer=hostConn=role=null;conns.clear();if(p)p.destroy();
+  if(tut){tut=null;$('tut').hidden=true;resize()}
   mode='solo';state='menu';gyro=false;joy=ajoy=aim=null;fx=[];noteT=0;level=1;lives=3;score=0;
   PL=[P=newPlayer(0,0)];newLevel();show('sMenu');$('err').textContent=text;
 }
@@ -1028,7 +1164,7 @@ function lobby(){
   const n=conns.size+1;$('count').textContent=!code?'Code wird geholt …':n===1?'Warte auf Mitspieler …':n+' von 4 Spielern sind da';
   $('bStart').disabled=$('bAgain').disabled=n<2;
   $('bShare').disabled=!code;
-  $('bCoop').setAttribute('aria-pressed',pick==='coop');$('bDuel').setAttribute('aria-pressed',pick==='duel');$('bMid').setAttribute('aria-pressed',pick==='mid');
+  $('arenaArt').hidden=pick==='mid';$('bArena').setAttribute('aria-pressed',pick!=='mid');$('bCoop').setAttribute('aria-pressed',pick==='coop');$('bDuel').setAttribute('aria-pressed',pick==='duel');$('bMid').setAttribute('aria-pressed',pick==='mid');
   $('modeInfo').textContent=pick==='coop'?'Zusammen gegen die Computerpanzer, mit gemeinsamen Leben.':pick==='mid'?'Jeder startet in seinem Gebiet und sprengt sich zur Mitte vor. Dort warten ein starker Wächter mit Schatz, ein Geschütz zum Erobern und jede Minute ein Raketenhagel. Mit MAUER (Q) und TURM (R) baust du hinter dir; neben deinem Turm kannst du ihn ausbauen. Alle 2 Minuten rückt das Feuer nach innen, der Letzte gewinnt.':'Jeder gegen jeden. Wer zuerst '+WIN+' Runden gewinnt, siegt.';
   if($('sOver').hidden&&state==='menu')show('sHost');
 }
@@ -1037,7 +1173,7 @@ function startOnline(){
   seenGot=0;
   mode=pick;level=1;lives=3;score=0;fx=[];
   PL=[P=newPlayer(0,0,myKl),...[...conns].map(([id,c],i)=>newPlayer(id,i+1,c.kl||0))];
-  next(mode==='coop'?'Level 1':MODES[mode]+'! Du bist '+TEAM[0].n,mode==='coop'?1.4:2);show(null);
+  next(mode==='coop'?'Level 1':(mode==='mid'?'Zentrumsmodus':'Duell')+'! Du bist '+TEAM[0].n,mode==='coop'?1.4:2);show(null);
 }
 function snapshot(){
   if(state==='menu')return{k:'l',n:conns.size+1,mo:pick};
@@ -1046,8 +1182,8 @@ function snapshot(){
     th:theme,te:String.fromCharCode(...[...TER].map(v=>v+48)),tw:TU.map(t=>[t.x,t.y,t.own?t.own.id:-1,r3(t.hp),r3(t.t),t.big,r3(t.cap),t.up,t.art]),
     sT:r3(shopT),mt:r3(midT),sh:SHOP,
     i:I.map(i=>[r3(i.x),r3(i.y),i.k,i.t>20?99:r3(i.t),i.v||0]),
-    e:E.map(e=>[e.id,e.k,r3(e.x),r3(e.y),r3(e.a),r3(e.t),e.hp||0,e.fz>0?1:0,e.vis>0?1:0]),
-    b:B.map(b=>[r3(b.x),r3(b.y),r3(b.vx),r3(b.vy),b.big||0]),
+    e:E.map(e=>[e.id,e.k,r3(e.x),r3(e.y),r3(e.a),r3(e.t),e.hp||0,e.fz>0?1:0,e.vis>0?1:0,e.mh||0]),rs:RES.length,
+    b:B.map(b=>[r3(b.x),r3(b.y),r3(b.vx),r3(b.vy),b.big||0,PL.includes(b.own)?b.own.ci:-1]),
     m:M.map(m=>[r3(m.x),r3(m.y),r3(m.t),PL.includes(m.own)?m.own.id:-1]),
     f:fx.map(f=>[r3(f.x),r3(f.y),r3(f.t),f.m,f.r||0])};
 }
@@ -1075,7 +1211,7 @@ function fromHost(d){
   if(d.k==='no'){leave(d.r===1?'Dieses Spiel läuft schon. Warte, bis die Partie vorbei ist.':'Dieses Spiel ist schon voll.');return}
   if(d.k==='hi'){myId=d.id;return}
   if(d.k==='l'){state='menu';$('waitT').textContent='Verbunden!';
-    $('waitS').textContent=num(d.n,1,4)+' von 4 Spielern sind da · '+(MODES[d.mo]||'Koop')+'. Der Gastgeber startet das Spiel.';show('sWait');return}
+    $('waitS').textContent=num(d.n,1,4)+' von 4 Spielern sind da · '+(MODES[d.mo]||MODES.coop)+'. Der Gastgeber startet das Spiel.';show('sWait');return}
   if(d.k!=='s')return;
   const w=num(d.w,1,60),h=num(d.h,1,60),fresh=d.rd!==round||w!==cols,was=state;
   walls=[...Array(h)].map((_,y)=>[...String(d.g).slice(y*w,y*w+w)].map(v=>num(v.charCodeAt(0)-48,0,BIGT)));
@@ -1091,12 +1227,13 @@ function fromHost(d){
   I=d.i.map(([x,y,k,t,v])=>({x,y,k:num(k,0,COIN),t,v:num(v,0,1e6)}));
   {const a=midT;midT=num(d.mt,0,1e5);if(!fresh&&mode==='mid')zoneNote(a,midT)}
   if(!fresh&&E.some(e=>e.k===BOSS)&&!d.e.some(e=>e[1]===BOSS))say(num(d.mt,0,1e5)<ZT+RING?'Der Wächter ist besiegt!':'Der Wächter zieht sich zurück!',3);
-  E=d.e.map(([id,k,x,y,a,t,hp,fz,vis])=>sync(E,id,x,y,a,t,{...TYPES[num(k,0,BOSS)],k,hp:num(hp,0,999),fz:fz?1:0,vis:vis?1:0}));
+  RES=Array(Math.round(num(d.rs,0,500))).fill(0);
+  E=d.e.map(([id,k,x,y,a,t,hp,fz,vis,mh])=>sync(E,id,x,y,a,t,{...TYPES[Math.round(num(k,0,TYPES.length-1))],k,mh:num(mh,0,999),hp:num(hp,0,999),fz:fz?1:0,vis:vis?1:0}));
   theme=Math.round(num(d.th,0,THEMES.length-1));TER=Uint8Array.from(String(d.te||'').slice(0,cols*rows),v=>num(v.charCodeAt(0)-48,0,WATER));
   const g0=!fresh&&TU.find(t=>t.big);
   TU=(d.tw||[]).slice(0,24).map(([x,y,o,hp,t,big,cap,up,art])=>({x:num(x,0,60),y:num(y,0,60),own:PL.find(p=>p.id===o)||null,hp:num(hp,0,999),t:num(t,-99,99),big:big?1:0,cap:num(cap,0,1),up:[0,1,2].map(j=>Math.round(num(up&&up[j],0,TUPS[j].p.length))),art:Math.round(num(art,0,3))}));
   {const g=TU.find(t=>t.big);if(g0&&g&&(g0.own&&g0.own.id)!==(g.own&&g.own.id))say(g.own?TEAM[g.own.ci].n+' hat das große Geschütz erobert!':'Das große Geschütz ist wieder frei!')}
-  B=d.b.map(([x,y,vx,vy,big])=>({x,y,vx,vy,big}));
+  B=d.b.map(([x,y,vx,vy,big,ci])=>({x,y,vx,vy,big,own:PL.find(p=>p.ci===ci)||null}));
   M=d.m.map(([x,y,t,o])=>({x,y,t,own:PL.find(p=>p.id===o)||null}));
   fx=d.f.map(([x,y,t,m,r])=>({x,y,t,m,r}));
   if(state==='over'){if(was!=='over'||$('sOver').hidden)showOver()}else if(state!=='shop')show(null);
@@ -1145,21 +1282,122 @@ function showOver(){
 }
 function startSolo(){role=null;mode='solo';level=1;lives=3;score=0;fx=[];useControls();PL=[P=newPlayer(0,0,myKl)];next('Level 1',1.2);show(null)}
 function startSoloMid(){role=null;mode='mid';score=0;fx=[];useControls();PL=[P=newPlayer(0,0,myKl)];for(let i=1;i<=rivals;i++)PL.push(newBot(i,i));
-  next('Zentrum! Du bist '+TEAM[0].n,2);say(touch()?'MAUER und TURM bauen direkt hinter dir':'Q: Mauer hinter dir bauen · R: Turm zeigen, nochmal R: bauen',6);show(null)}
+  next('Zentrumsmodus! Du bist '+TEAM[0].n,2);say(touch()?'MAUER und TURM bauen direkt hinter dir':'Q: Mauer hinter dir bauen · R: Turm zeigen, nochmal R: bauen',6);show(null)}
 /* Panzerklasse wählen, gilt ab der nächsten Partie */
 const klBoxes=[...document.querySelectorAll('.kl')];
 function setKl(k){myKl=k;for(const b of klBoxes){[...b.firstChild.children].forEach((o,i)=>o.setAttribute('aria-pressed',i===k));b.lastChild.textContent=KL[k].d}}
 for(const b of klBoxes){const g=document.createElement('div');g.className='seg';g.setAttribute('role','group');g.setAttribute('aria-label','Panzerklasse');KL.forEach((c,k)=>{const o=document.createElement('button');o.textContent=c.n;o.onclick=()=>setKl(k);g.append(o)});b.append(g,document.createElement('p'))}
 setKl(0);
+/* ---------- Tutorial ---------- */
+/* Übungsrunde: t = Aufgabe, go = Aufbau (cx, cy = Mitte), ok = geschafft?, mid = braucht die Bauknöpfe des Zentrums */
+const how=(pc,joyst,tilt)=>!touch()?pc:gyro&&tilt?tilt:joyst;
+const STEPS=[
+  {t:()=>how('Fahren: Mit W A S D oder den Pfeiltasten auf das grüne Feld.','Fahren: Zieh mit dem linken Daumen, bis du auf dem grünen Feld bist.','Fahren: Neig dein Handy, bis du auf dem grünen Feld bist.'),
+    go(cx,cy){tut.mark=[cx+4.5,cy-1.5]},ok:()=>Math.hypot(P.x-tut.mark[0],P.y-tut.mark[1])<.7},
+  {t:()=>how('Schießen: Mit der Maus zielen und klicken. Triff den Panzer!','Schießen: Mit dem rechten Daumen zielen, weit ziehen feuert. Triff den Panzer!','Schießen: Tipp dorthin, wohin du schießen willst. Triff den Panzer!'),
+    go(cx,cy){tutFoe(0,cx,cy-2)},ok:()=>!E.length},
+  {t:()=>'Abprallen: An braunen Blöcken prallen Kugeln einmal ab, die rote Linie zeigt den Weg. Triff ihn über die Bande!',
+    go(cx,cy){for(let x=cx-2;x<=cx+2;x++)walls[cy+1][x]=1;for(let y=cy-4;y<=cy+4;y++)walls[y][cx+5]=1;tutFoe(0,cx,cy-2)},ok:()=>!E.length},
+  {t:()=>'Items: Ziegel gehen nach 3 Treffern kaputt. Schieß dich zum Schild frei und fahr darüber.',
+    go(cx,cy){for(let y=cy-3;y<=cy-1;y++)for(let x=cx-1;x<=cx+1;x++)walls[y][x]=BRICK;walls[cy-2][cx]=0;I.push({x:cx+.5,y:cy-1.5,k:SHIELD,t:1e9})},ok:()=>P.sh>0},
+  {t:()=>how('Minen: Leg mit der Leertaste eine Mine neben den Panzer und fahr weg. Sie zündet nach 7 Sekunden oder wenn du darauf schießt.','Minen: Tipp neben dem Panzer auf MINE und fahr weg. Sie zündet nach 7 s oder bei einem Schuss darauf.'),
+    go(cx,cy){tutFoe(0,cx,cy-2,{hp:3,mh:3})},ok:()=>!E.length},
+  {t:()=>'Münzen: Sammle alle Münzen ein. Danach geht es in den Shop.',
+    go(cx,cy){for(const[x,y]of[[-3,1],[-1,-1],[1,-1],[3,1],[0,-3]])coin(cx+x+.5,cy+y+.5,2)},ok:()=>!I.length,
+    end(){P.coins=Math.max(P.coins,12);openShop('Shop: Such dir Skills aus und tipp dann auf Weiter','')}},
+  {t:()=>'Ernstfall: Diese beiden schießen zurück. Weich aus und besiege sie!',
+    go(cx,cy){walls[cy][cx-2]=walls[cy][cx-1]=walls[cy][cx+2]=1;walls[cy][cx+1]=BRICK;arenaFoe(0,cx-3,cy-3,2);arenaFoe(1,cx+3,cy-3,2.5)},ok:()=>!E.length},
+  {t:()=>how('Zentrumsmodus: Mit Q baust du eine Mauer hinter dir. Bau zwei Mauern!','Zentrumsmodus: MAUER baut eine Mauer hinter dir. Bau zwei Mauern!'),mid:1,
+    go(){},ok:()=>built.size>1},
+  {t:()=>TU.length?'Dein Turm schießt von selbst. Bleibst du daneben stehen, kannst du ihn ausbauen.':how('Türme: R zeigt den Turm, nochmal R baut ihn für '+TWC+' Münzen.','Türme: TURM zeigt den Turm, nochmal TURM baut ihn für '+TWC+' Münzen.'),mid:1,
+    go(){P.coins=TWC+6;tut.foe=0},ok(){if(TU.length&&!tut.foe){tut.foe=1;const t=TU[0],x=cl(t.x+(t.x<cols/2?5:-5),0,cols-1),y=cl(t.y,0,rows-1);tutFoe(0,x,y,{hp:8,mh:8})}return tut.foe&&!E.length}}];
+const tutFoe=(k,x,y,o)=>foe(k,x,y,{cd:1e9,...o});
+function startTut(){role=null;lives=3;score=0;fx=[];note='';noteT=0;tut={n:0};useControls();PL=[P=newPlayer(0,0,myKl)];resize();tutSet(0);show(null)}
+/* Aufgabe n frisch aufbauen, nach der letzten zurück zu den Seiten */
+function tutSet(n){
+  if(n>=STEPS.length){leave();openTut(0,'Geschafft! Jetzt kennst du alles Wichtige. In den Kapiteln kannst du Items, Skills und Gegner nachschlagen.');return}
+  const s=STEPS[n];tut={n,t:0,mark:null};mode=s.mid?'mid':'solo';level=1;midT=0;round++;[cols,rows]=fit(FMT);theme=0;TER=new Uint8Array(cols*rows);
+  walls=[...Array(rows)].map(()=>Array(cols).fill(0));REG=Array(cols*rows).fill(0);TU=[];RES=[];E=[];B=[];M=[];I=[];CAVES=[];SHOP=[];built.clear();ghost=0;itemT=coinT=1e9;
+  okCells=new Set(TER.keys());const cx=cols>>1,cy=rows>>1;
+  Object.assign(P,{x:cx+.5,y:cy+3.5,a:-Math.PI/2,t:-Math.PI/2,cd:0,dead:0,sh:0,inv:0,fz:0,vx:0,vy:0,rk:0,pw:noPw(),lv:3,br:STOCK,wc:0,done:0,bz:0});
+  fireReq=mineReq=wallReq=towReq=false;s.go(cx,cy);state='play';$('tut').hidden=false;layout();tutBar()}
+function tutBar(){const s=STEPS[tut.n],t=tut.t>0?'Super!':(tut.n+1)+' von '+STEPS.length+' · '+s.t();if($('tutText').textContent!==t)$('tutText').textContent=t;$('tut').classList.toggle('ok',tut.t>0)}
+function tutTick(dt){
+  const s=STEPS[tut.n];
+  if(mode==='mid'){P.br=Math.min(STOCK,P.br+dt/REFILL);P.wc-=dt;towerTick(dt)}
+  if(tut.t>0){if((tut.t-=dt)<=0){if(s.end)s.end();else{tutSet(tut.n+1);return}}}
+  else if(P.dead){if((tut.rt=(tut.rt||0)+dt)>1.2){tutSet(tut.n);say('Getroffen! Versuch es gleich nochmal')}return}
+  else if(s.ok())tut.t=1.3;
+  if(tut&&state==='play')tutBar()}
+$('tutSkip').onclick=()=>{if(tut)tutSet(tut.n+1)};$('tutEnd').onclick=()=>{leave();openTut(0)};$('bTut').onclick=()=>openTut(0);
+
+/* Nachschlage-Seiten. Die Bilder zeichnet das Spiel selbst, damit sie immer zum Spiel passen */
+function pic(draw){
+  const c=document.createElement('canvas'),q=2,z=52;c.width=c.height=z*q;c.setAttribute('aria-hidden','true');
+  const old=[ctx,S,ox,oy,TER,cols];
+  try{ctx=c.getContext('2d');ctx.scale(q,q);S=36;ox=oy=8;ctx.fillStyle=THEMES[0].f[0];ctx.fillRect(0,0,z,z);ctx.textAlign='center';draw()}finally{[ctx,S,ox,oy,TER,cols]=old}
+  return c}
+const picTank=(t,z=1)=>pic(()=>{S=36*z;ox=oy=26-S/2;tank({x:.5,y:.5,a:-Math.PI/2,t:-Math.PI/2,...t,mh:0})}),
+  picItem=k=>pic(()=>{S=48;ox=oy=2;drawItem({x:.5,y:.5,k,t:99,v:1})}),
+  picWall=v=>pic(()=>{if(v===1){ctx.fillStyle='#8a6a43';ctx.fillRect(8,8,36,36);ctx.fillStyle='#a8844f';ctx.fillRect(8,8,36,29)}else brick(0,0,v)}),
+  picGround=k=>pic(()=>{TER=Uint8Array.of(k);cols=1;k===BUSH?drawBushes():drawGround()}),
+  picTower=o=>pic(()=>{S=o.big?22:36;ox=oy=26-S/2;drawTower({x:0,y:0,own:null,hp:TWHP,t:-Math.PI/2,big:0,cap:0,up:[0,0,0],art:0,...o})});
+const ITXT=['10 s lang doppelt so schnell schießen','10 s lang prallen deine Kugeln 3-mal ab','10 s lang 3 Kugeln pro Schuss','Dein nächster Schuss wird 3 s lang ein Laserstrahl','Fängt einen Treffer ab','10 s lang 50 % schneller fahren','8 s lang sehen dich die Gegner nicht','10 s lang schwere Kugeln: Blöcke brechen 4-mal so schnell','Gegner in der Nähe erstarren','Sofort 16 Kugeln in alle Richtungen','8 Münzen auf einmal','1 Leben mehr, oder Schilde, wenn du schon genug hast','14 Lenkraketen. Liegt nur im Zentrumsmodus in der Mitte'],
+  INAME=['Feuerrate','Abpraller','Streufeuer','Laser','Schild','Turbo','Tarnkappe','Schwere Kugeln','Frost','Rundumschuss','Schatztruhe','Reparaturkasten','Raketenhagel'];
+/* Gegner: Art, Name, Text, ab Level im Arenamodus */
+const FTXT=[[0,'Wachposten','Steht still und schießt langsam.',1],[1,'Roter Panzer','Fährt herum und legt ab Level 3 Minen.',1],[2,'Grüner Panzer','Schnell, mit flinken Kugeln und mehreren Schüssen.',3],[3,'Späher','Klein und sehr flink.',4],
+  [4,'Schwerer Panzer','Langsam, hält aber viele Treffer aus.',6],[6,'Fächerschütze','Schießt 3 Kugeln auf einmal.',7],[7,'Raketenpanzer','Seine Raketen lenken nach und explodieren.',9],[8,'Scharfschütze','Bleibt auf Abstand. Seine Kugeln sind sehr schnell und prallen 2-mal ab.',11],
+  [5,'Wächter','Der Boss: hält sehr viel aus, schießt Fächer, Raketen und Rundumschläge.',5]];
+const card=(img,name,text,tag)=>{const d=document.createElement('div'),t=document.createElement('div'),b=document.createElement('b');b.textContent=name;t.append(b,text);if(tag){const s=document.createElement('span');s.className='tag';s.textContent=tag;t.append(s)}if(img)d.append(img);d.append(t);return d},
+  grid=l=>{const d=document.createElement('div');d.className='info';d.append(...l);return d},
+  el2=(n,t)=>{const e=document.createElement(n);e.textContent=t;return e},
+  coins=l=>l.join(' · ')+' Münzen';
+const PAGES=[
+  ['Start',()=>{const b=el2('button','Übungsrunde starten');b.style.cssText='width:100%;margin-bottom:12px';b.onclick=startTut;
+    return[el2('p','Am schnellsten lernst du es beim Spielen: In '+STEPS.length+' kurzen Aufgaben übst du Fahren, Schießen, Minen, Shop, Mauern und Türme. Verlieren kannst du dabei nicht.'),b,el2('h2','Steuerung'),
+      grid((touch()?[['Fahren','Links mit dem Daumen ziehen'+($('steer').hidden?'':', oder bei „Neigen“ das Handy neigen')],['Zielen und schießen','Rechts ziehen zielt, weit ziehen feuert'],['Mine','Knopf MINE'],['Mauer und Turm','Knöpfe MAUER und TURM, nur im Zentrumsmodus']]:
+        [['Fahren','W A S D oder Pfeiltasten'],['Zielen und schießen','Maus bewegen und klicken, gedrückt halten für Dauerfeuer'],['Mine','Leertaste'],['Mauer und Turm','Q und R, nur im Zentrumsmodus']]).map(([a,t])=>card(null,a,t)))]}],
+  ['Items',()=>[el2('p','Items liegen auf der Map und verschwinden nach einer Weile. Fahr einfach darüber. Farbige Ringe um deinen Panzer zeigen, wie lange sie noch wirken.'),
+    grid([card(picItem(COIN),'Münze','Zum Einkaufen im Shop'),...INAME.map((n,k)=>card(picItem(k),n,ITXT[k]))])]],
+  ['Skills',()=>[el2('p','Skills kaufst du mit Münzen im Shop, sie bleiben bis zum Ende der Partie. Viele haben mehrere Stufen, die Zahlen sind die Preise der Stufen.'),
+    ...Object.keys(BRANCH).flatMap(z=>[el2('h2',z==='mitte'?'Shop in der Mitte (Zentrumsmodus)':BRANCH[z]),grid(UPS.filter(u=>u.z===z).map(u=>{
+      const c=card(null,u.n,u.d,coins(u.p)+(u.q?' · erst '+UPS[UP[u.q[0]]].n+(u.q[1]>1?' '+u.q[1]:''):'')+(u.ar?' · nur Arenamodus':u.mid&&z!=='mitte'?' · nur Zentrum':''));c.className='sk '+z;return c}))])]],
+  ['Gegner',()=>[el2('p','Im Arenamodus kommen nach und nach neue Gegner dazu. Ab Level 10 werden sie schnell stärker, und sie greifen dich gezielt an: Bleib in Bewegung!'),
+    grid(FTXT.map(([k,n,t,l])=>card(picTank(TYPES[k],k===BOSS?.8:1),n,t,k===BOSS?'Arena: jedes 5. Level · Zentrum: in der Mitte':'Arena: ab Level '+l)))]],
+  ['Panzer',()=>[el2('p','Deinen Panzer wählst du auf dem Startbildschirm. Online hat jeder Spieler eine eigene Farbe, auch seine Kugeln.'),
+    grid(KL.map((k,i)=>card(picTank({c:TEAM[0].c,d:TEAM[0].d,kl:i,z:k.z}),k.n,k.d)))]],
+  ['Gelände',()=>[grid([card(picWall(1),'Brauner Block','Unzerstörbar, Kugeln prallen daran ab'),card(picWall(BRICK),'Ziegel','Nach 3 Treffern kaputt'),card(picWall(STONE),'Stein','Hält 12 Treffer aus'),card(picWall(STEEL),'Stahl','Hält 40 Treffer aus, nur im Zentrumsmodus'),
+    card(picGround(BUSH),'Gebüsch','Darin bist du unsichtbar, außer ganz nah oder kurz nach einem Schuss'),card(picGround(EIS),'Eis','Dein Panzer rutscht nach'),card(picGround(WATER),'Wasser','Nicht befahrbar, Kugeln fliegen darüber'),
+    card(pic(()=>{for(const[c,q]of[['#555',.24],['#2b2b2b',.2],['#ff3030',.08]]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(26,26,q*60,0,7);ctx.fill()}}),'Mine','Zündet nach 7 Sekunden oder bei einem Schuss darauf. Trifft auch dich!')])]],
+  ['Arena',()=>[el2('p','Level für Level: Besiege alle Gegner, um weiterzukommen.'),
+    grid([card(null,'Leben','Du startest mit 3 Herzen. Jedes geschaffte Level bringt eines dazu, höchstens '+MAXL+'. Wirst du getroffen, verlierst du ein Herz und versuchst das Level nochmal.'),card(null,'Shop','Nach jedem Level kannst du Münzen für Skills ausgeben. Münzen gibt es für Abschüsse, geschaffte Level und vom Boden.'),
+      card(null,'Verstärkung','In höheren Levels rücken Gegner nach. Oben steht, wie viele noch übrig sind.'),card(picTank(TYPES[BOSS],.8),'Wächter','Wartet in jedem 5. Level und wird jedes Mal stärker.'),
+      card(null,'Koop (online)','Bis zu 4 Spieler zusammen, mit gemeinsamen Leben.'),card(null,'Duell (online)','Jeder gegen jeden. Wer zuerst '+WIN+' Runden gewinnt, siegt.')])]],
+  ['Zentrum',()=>[el2('p','Jeder gegen jeden auf einer Map, die jede Runde neu entsteht. Du startest in deinem Gebiet, sammelst Münzen und kämpfst dich zur Mitte vor. Der letzte Panzer gewinnt.'),
+    grid([card(null,'Leben','Du hast 3 Leben und verlierst bei jedem Abschuss einen Teil deiner Münzen. Ab Minute '+ZT/60+' hat jeder nur noch ein Leben.'),
+      card(pic(()=>{ctx.fillStyle='rgba(150,30,5,.45)';ctx.fillRect(0,0,52,52);for(const[c,z]of[['#ff6a14',15],['#ffd746',8]]){ctx.fillStyle=c;ctx.beginPath();flame(26,38,z,.2);ctx.fill()}}),'Feuer','Alle '+RING/60+' Minuten rückt es weiter nach innen. Nach '+(RINGS+1)*RING/60+' Minuten brennt alles.'),
+      card(pic(()=>{S=15;ox=oy=26-S/2;drawCave({x:0,y:0,hp:CAVEHP,g:.6})}),'Höhle','Schickt immer neue Gegner. Je größer die Augen, desto näher der nächste. Du kannst sie zerstören.'),
+      card(pic(()=>{S=40;ox=oy=6;drawShop({x:.5,y:.5})}),'Shop-Feld','Stell dich darauf und kauf Skills, während das Spiel weiterläuft.'),card(pic(()=>{S=40;ox=oy=6;drawShop({x:.5,y:.5,big:1})}),'Shop in der Mitte','Hier gibt es besonders starke Skills.'),
+      card(picTank(TYPES[BOSS],.8),'Wächter','Bewacht die Mitte. Wer ihn besiegt, bekommt einen Schatz.'),card(picTower({big:1}),'Großes Geschütz','2 Sekunden danebenstehen erobert es. Andere können es zurückerobern.'),
+      card(picItem(ROCKET),'Raketenhagel','Taucht jede Minute in der Mitte auf.'),
+      card(picWall(BRICK),'Mauer','Baust du hinter dir. Der Vorrat füllt sich von selbst auf.'),card(picTower({own:{c:TEAM[0].c,d:TEAM[0].d}}),'Geschützturm','Kostet '+TWC+' Münzen, höchstens '+TWMAX+'. Schießt von selbst auf alle anderen.')]),
+    el2('h2','Türme ausbauen'),el2('p','Stell dich neben deinen Turm, dann erscheint die Auswahl.'),
+    grid(TUPS.map(u=>{const c=card(null,u.n,u.d,coins(u.p));c.className='sk turm';return c}))]]];
+let tutP=0;
+PAGES.forEach(([n],i)=>{const b=el2('button',n);b.setAttribute('role','tab');b.onclick=()=>openTut(i);$('tutTabs').append(b)});
+function openTut(i,text){tutP=i;[...$('tutTabs').children].forEach((b,k)=>b.setAttribute('aria-selected',k===i));
+  const l=PAGES[i][1]();if(text){const p=el2('p',text);p.style.color='#8fe388';l.unshift(p)}$('tutPage').replaceChildren(...l);
+  $('tutPrev').disabled=!i;$('tutNext').textContent=i<PAGES.length-1?'Weiter: '+PAGES[i+1][0]:'Fertig';show('sTut');$('ui').scrollTop=0}
+$('tutPrev').onclick=()=>openTut(tutP-1);$('tutNext').onclick=()=>tutP<PAGES.length-1?openTut(tutP+1):show('sMenu');$('tutBack').onclick=()=>show('sMenu');
 function setTilt(v){wantGyro=v;$('bJoy').setAttribute('aria-pressed',!v);$('bTilt').setAttribute('aria-pressed',v)}
-function setPhone(v,save){phone=v;[...$('dev').children].forEach((b,i)=>b.setAttribute('aria-pressed',!!i===v));$('dev').nextElementSibling.hidden=!v;
+function setPhone(v,save){phone=v;[...$('dev').children].forEach((b,i)=>b.setAttribute('aria-pressed',!!i===v));$('steer').hidden=!v;
   if(!v)setTilt(false);if(save){try{localStorage.setItem('pa-geraet',v?'handy':'pc')}catch{}}resize()}
 [...$('dev').children].forEach((b,i)=>b.onclick=()=>setPhone(!!i,1));
 $('bJoy').onclick=()=>setTilt(false);$('bTilt').onclick=()=>setTilt(true);
-let rivals=3;[...$('foes').children].forEach((b,i,l)=>b.onclick=()=>{rivals=i+1;l.forEach(o=>o.setAttribute('aria-pressed',o===b))});
-$('bSolo').onclick=startSolo;$('bSoloMid').onclick=startSoloMid;$('bHost').onclick=hostGame;$('bJoin').onclick=joinGame;
+let rivals=3;[...$('foes').querySelectorAll('button')].forEach((b,i,l)=>b.onclick=()=>{rivals=i+1;l.forEach(o=>o.setAttribute('aria-pressed',o===b))});
+$('bSolo').onclick=startSolo;$('bSoloMid').onclick=startSoloMid;$('bHost').onclick=()=>{if(pick==='mid')pick='coop';hostGame()};$('bHostMid').onclick=()=>{pick='mid';hostGame()};$('bJoin').onclick=joinGame;
 $('inCode').onkeydown=e=>{if(e.key==='Enter')joinGame()};
-$('bCoop').onclick=()=>{pick='coop';lobby()};$('bDuel').onclick=()=>{pick='duel';lobby()};$('bMid').onclick=()=>{pick='mid';lobby()};
+$('bArena').onclick=()=>{if(pick==='mid')pick='coop';lobby()};$('bCoop').onclick=()=>{pick='coop';lobby()};$('bDuel').onclick=()=>{pick='duel';lobby()};$('bMid').onclick=()=>{pick='mid';lobby()};
 /* Karten für den Ausbau der Geschütze */
 const towBtn=[];{const g=document.createElement('div'),h=document.createElement('h2'),l=document.createElement('div');g.className='grp turm';g.append(h,l);$('towCards').append(g);
   TUPS.forEach((u,j)=>{const b=document.createElement('button'),el=(c,t)=>{const e=document.createElement('span');e.className=c;e.textContent=t;return e},f=el('foot','');f.append(el('pips',''),el('price',''));
@@ -1216,7 +1454,7 @@ function drawBushes(){
   ctx.globalAlpha=1;
 }
 /* andere Panzer im Gebüsch sieht man nicht; wer ausgeschieden ist, sieht alles */
-const unseen=t=>t!==P&&!P.dead&&!(mode==='coop'&&PL.includes(t))&&lurks(t,P.x,P.y);
+const unseen=t=>t!==P&&!P.dead&&!sk(P,'spuer')&&!(mode==='coop'&&PL.includes(t))&&lurks(t,P.x,P.y);
 function drawTower(t){
   const c=t.own?t.own.c:'#9a9a9a',d=t.own?t.own.d:'#5a5a5a';
   ctx.save();ctx.translate(ox+(t.x+.5)*S,oy+(t.y+.5)*S);
@@ -1335,6 +1573,15 @@ function aimLine(){
   ctx.lineTo(ox+x*S,oy+y*S);
   ctx.strokeStyle='rgba(200,30,30,.75)';ctx.lineWidth=2;ctx.setLineDash([4,6]);ctx.stroke();ctx.setLineDash([]);
 }
+/* Geschoss: Hülse hinten, Mantel in Farbe c mit Führungsring d, vorn eine Spitze; zeigt in Flugrichtung a */
+function shell(x,y,a,z,c,d){
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(z,z);
+  const body=()=>{ctx.beginPath();ctx.moveTo(-.2,-.075);ctx.lineTo(.04,-.075);ctx.quadraticCurveTo(.16,-.065,.25,0);ctx.quadraticCurveTo(.16,.065,.04,.075);ctx.lineTo(-.2,.075);ctx.closePath()};
+  body();ctx.lineJoin='round';ctx.strokeStyle='#1a1a1a';ctx.lineWidth=.055;ctx.stroke();ctx.fillStyle=c;ctx.fill();
+  ctx.fillStyle='#d9a441';ctx.fillRect(-.2,-.075,.07,.15);ctx.fillStyle=d;ctx.fillRect(-.1,-.075,.04,.15);
+  ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(-.05,-.05,.13,.03);
+  ctx.restore();
+}
 function drawBtn(){
   const l=[[cB,maxMines(P)-M.filter(m=>m.own===P).length,'#d08a14','MINE','LEERTASTE']];
   if(mode==='mid')l.push([cW,Math.floor(P.br+1e-6),'#b5532f','MAUER','TASTE Q'],[cT,TWMAX-towers(P),ghosting()?'#2f9e44':'#4a6fa5','TURM '+TWC,'TASTE R',P.coins<TWC]);
@@ -1381,6 +1628,7 @@ function draw(){
   drawGround();
   if(mode==='mid')for(const c of CAVES)drawCave(c);
   for(const s of shops())drawShop(s);
+  if(tut&&tut.mark){const[x,y]=tut.mark,q=.42+.06*Math.sin(performance.now()/200);ctx.fillStyle='rgba(60,190,90,.35)';ctx.strokeStyle='#2f9e44';ctx.lineWidth=4;ctx.beginPath();ctx.arc(ox+x*S,oy+y*S,q*S*1.5,0,7);ctx.fill();ctx.stroke()}
   for(const m of M){const px=ox+m.x*S,py=oy+m.y*S;ctx.fillStyle='#2b2b2b';ctx.beginPath();ctx.arc(px,py,.22*S,0,7);ctx.fill();
     ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle=(m.t<2&&Math.floor(m.t*6)%2)?'#ff3030':'#a02020';ctx.beginPath();ctx.arc(px,py,.08*S,0,7);ctx.fill()}
@@ -1398,9 +1646,10 @@ function draw(){
     ctx.globalAlpha=1;ctx.fillStyle=ok?'rgba(70,200,90,.25)':'rgba(230,40,30,.5)';ctx.fillRect(ox+x*S,oy+y*S,S,S);
     ctx.strokeStyle=ok?'#3fd25a':'#e6281e';ctx.lineWidth=2.5;ctx.strokeRect(ox+x*S,oy+y*S,S,S);
     if(ok){ctx.setLineDash([8,7]);ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(cx,cy,6*S,0,7);ctx.stroke()}ctx.restore()}
-  for(const b of B){const x=ox+b.x*S,y=oy+b.y*S;
-    if(b.big===2){const v=Math.hypot(b.vx,b.vy)||1;ctx.lineCap='round';for(const[c,l,w]of[['rgba(255,150,40,.7)',.65,.16],['#d6336c',.28,.2]]){ctx.strokeStyle=c;ctx.lineWidth=w*S;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-b.vx/v*l*S,y-b.vy/v*l*S);ctx.stroke()}ctx.lineCap='butt';continue}
-    ctx.fillStyle=b.big===3?'#1aa3d4':'#222';ctx.beginPath();ctx.arc(x,y,(b.big?.16:.075)*S,0,7);ctx.fill()}
+  /* Kugeln von Spielern in ihrer Panzerfarbe, die der Computerpanzer schwarz */
+  for(const b of B){const x=ox+b.x*S,y=oy+b.y*S,col=PL.includes(b.own)?b.own.c:'';
+    if(b.big===2){const v=Math.hypot(b.vx,b.vy)||1;ctx.lineCap='round';for(const[c,l,w]of[['rgba(255,150,40,.7)',.65,.16],[col||'#d6336c',.28,.2]]){ctx.strokeStyle=c;ctx.lineWidth=w*S;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-b.vx/v*l*S,y-b.vy/v*l*S);ctx.stroke()}ctx.lineCap='butt';continue}
+    shell(x,y,Math.atan2(b.vy,b.vx),(b.big?1:.62)*S,b.big===3?'#1aa3d4':col||'#33363d',b.big===3?'#0b5f80':col?b.own.d:'#111')}
   for(const f of fx){const k=cl(f.t/f.m,0,1);ctx.fillStyle=`rgba(255,140,30,${k})`;ctx.beginPath();ctx.arc(ox+f.x*S,oy+f.y*S,(1-k)*S*(f.r||.9)+.2*S,0,7);ctx.fill()}
   if(aim&&state==='play'){const ax=ox+aim[0]*S,ay=oy+aim[1]*S;ctx.strokeStyle='#c22';ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(ax,ay,.22*S,0,7);ctx.moveTo(ax-.35*S,ay);ctx.lineTo(ax+.35*S,ay);ctx.moveTo(ax,ay-.35*S);ctx.lineTo(ax,ay+.35*S);ctx.stroke()}
@@ -1408,7 +1657,8 @@ function draw(){
   drawBtn();drawPads();
   // HUD
   ctx.fillStyle='#3a3226';ctx.fillRect(0,0,W,HUD);ctx.fillStyle='#fff';ctx.font='bold 16px -apple-system,sans-serif';
-  if(mode==='mid'){const n=PL.length+1,left=midT<RING*(RINGS+1)?Math.ceil(RING-midT%RING):0;if(W<480)ctx.font='bold 13px -apple-system,sans-serif';
+  if(tut);
+  else if(mode==='mid'){const n=PL.length+1,left=midT<RING*(RINGS+1)?Math.ceil(RING-midT%RING):0;if(W<480)ctx.font='bold 13px -apple-system,sans-serif';
     PL.forEach((p,i)=>{const x=W*(i+.5)/n-24;ctx.globalAlpha=p.lv?1:.4;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x,HUD/2,8,0,7);ctx.fill();
       if(p===P){ctx.strokeStyle='#ffd35c';ctx.lineWidth=2.5;ctx.stroke()}
       ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(p.lv?'♥'.repeat(p.lv):'raus',x+13,HUD/2);ctx.globalAlpha=1});
@@ -1419,7 +1669,7 @@ function draw(){
     ctx.globalAlpha=p.dead?.4:1;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x-12,HUD/2,8,0,7);ctx.fill();
     ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(p.wins+(p===P?' (du)':''),x+2,HUD/2);ctx.globalAlpha=1});
   else{if(W<480)ctx.font='bold 14px -apple-system,sans-serif';ctx.textAlign='left';
-    const h=['Level '+level,'Punkte '+score,'Gegner '+E.length,'Münzen '+P.coins,'♥'.repeat(Math.max(lives,0))],w=h.map(t=>ctx.measureText(t).width),g=(W-24-w.reduce((a,b)=>a+b))/4;
+    const h=['Level '+level,'Punkte '+score,'Gegner '+(E.length+RES.length),'Münzen '+P.coins,'♥'.repeat(Math.max(lives,0))],w=h.map(t=>ctx.measureText(t).width),g=(W-24-w.reduce((a,b)=>a+b))/4;
     h.reduce((x,t,i)=>{ctx.fillText(t,x,HUD/2);return x+w[i]+g},12)}
   ctx.textAlign='center';
   const bar=(t,y,h,f)=>{ctx.fillStyle='rgba(20,16,10,.6)';ctx.fillRect(0,y-h/2,W,h);ctx.fillStyle='#fff';ctx.font=f;ctx.fillText(t,W/2,y,W-16)};
