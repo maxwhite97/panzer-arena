@@ -69,6 +69,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 .flat .desc{display:none}.flat .short{display:block;font-size:10px;line-height:1.1}.flat .foot{gap:0 4px;flex-wrap:nowrap}.flat .pips{font-size:8px;letter-spacing:0}.flat .price{font-size:12px}.flat .price.lock{font-size:10px}
 #ui .cards.flat button{min-height:50px}#bar .flat .name,#bar .flat button:not(.need) .short{white-space:nowrap}#bar .cards.flat button{font-size:10.5px;letter-spacing:-.03em}#bar .flat .need .foot{display:none}#bar .flat .grp h2{font-size:10px;line-height:1}#bar .flat .price{font-size:11px}#bar:has(.flat){padding:2px}
 #err{color:#ffc247;min-height:1.4em}
+/* Debug-Anzeige */
+#dbg{position:absolute;left:6px;top:40px;margin:0;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.62);color:#c9f7c9;font:12px/1.35 ui-monospace,Consolas,monospace;pointer-events:none;text-align:left}#dbg[hidden]{display:none}#ui.low~#dbg{font-size:10px;line-height:1.25;padding:3px 6px}
 /* Tutorial: Leiste der Übungsrunde und Nachschlage-Seiten */
 #tut{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:0 10px;box-sizing:border-box;color:#fff;pointer-events:none;font:bold 16px/1.2 -apple-system,system-ui,sans-serif}#tut[hidden]{display:none}
 #tut p{flex:1;margin:0;min-width:0}#tut.ok p{color:#8fe388}
@@ -143,6 +145,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
       <div class="own"><h3>Dein Panzer</h3><div class="kl"></div></div>
       <div><h3>Gerät</h3><div class="seg" id="dev" role="group" aria-label="Gerät"><button>PC</button><button>Handy</button></div></div>
       <div id="steer"><h3>Steuerung</h3><div class="seg" role="group" aria-label="Steuerung am Handy"><button id="bJoy" aria-pressed="true">Joysticks</button><button id="bTilt" aria-pressed="false">Neigen</button></div></div>
+      <div><h3 title="Am PC auch mit F3">Debug (F3)</h3><div class="seg"><button id="bDbg" aria-pressed="false" aria-label="Debug-Anzeige">Aus</button></div></div>
     </div>
     <p id="err" role="status"></p>
     <p id="hint" hidden>Das Spiel läuft im Querformat: Dreh dein Handy nach links.</p>
@@ -187,11 +190,12 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
     <button class="alt" data-leave>Zum Menü</button>
   </section>
 </div>
+<pre id="dbg" hidden></pre>
 </div></div>
 <script>
 const $=id=>document.getElementById(id);
 /* Bei jeder neuen Version um 1 erhöhen. Online finden sich nur Spieler mit derselben Nummer */
-const VERSION=20;$('ver').textContent='Version '+VERSION;
+const VERSION=21;$('ver').textContent='Version '+VERSION;
 const cv=$('c');let ctx=cv.getContext('2d');
 let W,H,S,ox,oy,cols,rows,walls,P,PL=[],E,B,M=[],level=1,lives=3,state='menu',msg='',msgT=0,score=0,mode='solo',round=0,nextE=1,note='',noteT=0;
 let HUD=34,tut=null;
@@ -1126,13 +1130,24 @@ function localInput(){
 }
 
 /* Update */
-function drive(p,dt){
-  const i=p.inp,ml=Math.hypot(i.mx,i.my),x0=p.x,y0=p.y;zaehl(p,9,dt);
-  let gx=0,gy=0;
+function walk(p,i,dt){
+  const ml=Math.hypot(i.mx,i.my);let gx=0,gy=0;
   if(ml>.05){const m=Math.min(1,ml),sp=3.1*m*kl(p).sp*(1+.12*sk(p,'motor'))*(p.pw[5]?1.5:1)*(p.fz>0?.35:1);p.a=turn(p.a,Math.atan2(i.my,i.mx),dt*9);
     gx=i.mx/ml*sp;gy=i.my/ml*sp;if(i.fol)p.t=p.a}
   /* auf Eis rutscht der Panzer nach, sonst folgt er sofort */
   {const k=terAt(p.x,p.y)===EIS?1-Math.exp(-dt*(p.bot?6:2.4)):1;p.vx+=(gx-p.vx)*k;p.vy+=(gy-p.vy)*k;if(Math.hypot(p.vx,p.vy)>.03)move(p,p.vx*dt,p.vy*dt)}
+}
+/* ein normaler Schuss, wenn Nachladen und Magazin es erlauben */
+function pull(p){const w=p.pw;
+  if(w[4]||p.cd>0||B.filter(b=>b.own===p&&!b.tw).length>=(4+kl(p).mag+sk(p,'magazin')+2*sk(p,'schnell'))*(w[0]?2:1)*(w[2]?3:1)*(sk(p,'doppel')?2:1))return false;
+  for(const o of w[2]?[-.22,0,.22]:[0])for(const d of sk(p,'doppel')?[-.12,.12]:[0])fire(p,p,7,o,bounces(p),d);p.cd=(w[0]?.09:.18)*[1,.6,.45][sk(p,'schnell')]*.88**sk(p,'lader');
+  const zw=sk(p,'zwilling');if(zw&&(p.sn=(p.sn||0)+1)%(4-zw)===0){B[B.length-1].x+=Math.sin(p.t)*.12;B[B.length-1].y-=Math.cos(p.t)*.12;fire(p,p,7,0,bounces(p),.12);B[B.length-1].tw=1}
+  return true}
+function drive(p,dt){
+  const i=p.inp,x0=p.x,y0=p.y;zaehl(p,9,dt);
+  /* nd = zuletzt benutzte Eingabe des Gastes, nt = wie lange sie schon wirkt */
+  if(p.nq!==p.nd){p.nd=p.nq;p.nt=0}p.nt=(p.nt||0)+dt;
+  walk(p,i,dt);
   zaehl(p,8,Math.hypot(p.x-x0,p.y-y0));
   p.vis=Math.max(0,p.vis-dt);
   if(mode!=='mid'){if(terAt(p.x,p.y)===LAVA){p.zt+=dt;if(p.zt>=.9){p.zt=0;hurt(p)}}else p.zt=0}
@@ -1142,11 +1157,10 @@ function drive(p,dt){
   p.inv=Math.max(0,p.inv-dt);p.fz=Math.max(0,p.fz-dt);
   if(sk(p,'repar')&&!p.sh){p.rg+=dt;if(p.rg>=[25,25,15][sk(p,'repar')]){p.rg=0;p.sh=1}}else p.rg=0;
   const w=p.pw;for(const k of [0,1,2,4,5,6,7])w[k]=Math.max(0,w[k]-dt);
-  if(i.fire){i.fire=false;const n0=B.length;
+  /* Schuss eines Gastes kurz aufheben, wenn das Nachladen gleich fertig ist */
+  if(i.fire&&!(role==='host'&&p.nq&&p.cd>0&&p.cd<.12)){i.fire=false;p.fk=p.fq;const n0=B.length;
     if(w[3]){w[3]=0;w[4]=LASER+sk(p,'profi')}
-    else if(!w[4]&&p.cd<=0&&B.filter(b=>b.own===p&&!b.tw).length<(4+kl(p).mag+sk(p,'magazin')+2*sk(p,'schnell'))*(w[0]?2:1)*(w[2]?3:1)*(sk(p,'doppel')?2:1)){
-      for(const o of w[2]?[-.22,0,.22]:[0])for(const d of sk(p,'doppel')?[-.12,.12]:[0])fire(p,p,7,o,bounces(p),d);p.cd=(w[0]?.09:.18)*[1,.6,.45][sk(p,'schnell')]*.88**sk(p,'lader');
-      const zw=sk(p,'zwilling');if(zw&&(p.sn=(p.sn||0)+1)%(4-zw)===0){B[B.length-1].x+=Math.sin(p.t)*.12;B[B.length-1].y-=Math.cos(p.t)*.12;fire(p,p,7,0,bounces(p),.12);B[B.length-1].tw=1}}
+    else pull(p);
     for(const b of B.slice(n0))b.sc=1;zaehl(p,2,B.length-n0)}
   if(w[4])laser(p,dt);
   if(i.mine){i.mine=false;layMine(p)}
@@ -1278,6 +1292,30 @@ function blast(m){if(m.dead)return;m.dead=1;const kr=sk(m.own,'kraft'),R=1.4+.5*
   B.forEach(b=>{if(!b.sp&&Math.hypot(b.x-m.x,b.y-m.y)<1.4)b.dead=1})}
 let fx=[];function boom(t){fx.push({x:t.x,y:t.y,t:.5,m:.5})}
 
+/* Debug-Anzeige: im Menü oder mit F3. NET sammelt die Messwerte, einmal je halbe Sekunde wird abgelesen */
+const NET={ping:[],n:0,gap:0,at:0,err:0,tx:0,rx:0,fr:0,ms:0,long:0,from:performance.now(),way:''};let dbg=false;
+/* weg: 1 = gesendet, 0 = empfangen, -1 = zählt schon die Umleitung */
+const count=(o,weg)=>{if(dbg&&weg>=0){const n=JSON.stringify(o).length;weg?NET.tx+=n:NET.rx+=n}return o},ping=()=>NET.ping.length?NET.ping.reduce((a,b)=>a+b)/NET.ping.length:0;
+function setDbg(v,save){dbg=v;$('bDbg').textContent=v?'An':'Aus';$('bDbg').setAttribute('aria-pressed',v);$('dbg').hidden=!v;$('dbg').textContent='Messe …';
+  Object.assign(NET,{n:0,gap:0,err:0,tx:0,rx:0,fr:0,ms:0,long:0,from:performance.now()});if(save)try{localStorage.setItem('pa-debug',v?'1':'')}catch{}}
+/* direkt: übers eigene Netz oder übers Internet? */
+async function wayOf(c){if(!c)return'';if(c.relay)return'Umleitung (langsamer)';
+  try{const l=[...(await c.peerConnection.getStats()).values()],q=l.find(o=>o.type==='candidate-pair'&&o.nominated&&o.state==='succeeded'),t=q&&l.find(o=>o.id===q.remoteCandidateId);
+    return t?t.candidateType==='host'?'direkt, eigenes Netz':'direkt, Internet':'direkt'}catch{return'direkt'}}
+function dbgTick(){
+  const now=performance.now(),T=(now-NET.from)/1000;$('dbg').hidden=!dbg||state==='menu'&&!role;if(!dbg||T<.5)return;
+  const z=(v,n=0)=>v.toFixed(n).replace('.',','),l=['Version '+VERSION+' · '+(role==='host'?'Gastgeber':role==='guest'?'Gast':'Allein'),
+    'Bilder: '+z(NET.fr/T)+' pro s · längstes '+z(NET.long)+' ms','Rechenzeit: '+z(NET.ms/Math.max(1,NET.fr),1)+' ms je Bild'];
+  if(role==='guest'&&lastHost){const p=NET.ping;
+    l.push('Verbindung: '+(NET.way||'…'),'Ping: '+(p.length?z(ping())+' ms (Schwankung '+z(Math.max(...p)-Math.min(...p))+')':'…'));
+    if(state==='play')l.push('Spielstände: '+z(NET.n/T)+' pro s · Lücke '+z(NET.gap)+' ms','Vorhersage: '+z(lead*1000)+' ms voraus','Abweichung: '+z(NET.err,2)+' Felder');
+    wayOf(hostConn).then(w=>NET.way=w)}
+  if(role==='host')[...conns].forEach(([id,c],i)=>{l.push('Spieler '+(i+2)+': '+(c.pg?c.pg+' ms':'…')+' · '+(c.way||'…')+(c.conn.dataChannel&&c.conn.dataChannel.bufferedAmount>2000?' · Stau':''));wayOf(c.conn).then(w=>c.way=w)});
+  if(role)l.push('Daten: ↓ '+z(NET.rx/T/1024,1)+' · ↑ '+z(NET.tx/T/1024,1)+' KB/s');
+  if(state!=='menu')l.push('Karte '+cols+'×'+rows+' · Kugeln '+B.length+' · Gegner '+E.length);
+  $('dbg').textContent=l.join('\n');Object.assign(NET,{n:0,gap:0,err:0,tx:0,rx:0,fr:0,ms:0,long:0,from:now})}
+addEventListener('keydown',e=>{if(e.key==='F3'){e.preventDefault();if(!e.repeat)setDbg(!dbg,1)}});
+
 /* Online: Der Gastgeber rechnet das Spiel, die anderen schicken Eingaben und bekommen den Spielstand. */
 const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PRE='panzer-arena-v'+VERSION+'-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',TIMEOUT=12000;
 let role=null,peer=null,conns=new Map(),hostConn=null,myId=0,nextId=1,code='',pick='coop',lastHost=0,fireN=0,mineN=0,sess=0;
@@ -1307,17 +1345,19 @@ function openBus(url,sub,onMsg,onReady){
   open();const ping=setInterval(()=>{if(ready)put(new Uint8Array([0xc0,0]))},25000);
   return{pub(t,o){if(ready)put(pkt(0x30,str(t),E.encode(JSON.stringify(o))))},get busy(){return ws?ws.bufferedAmount:0},close(){closed=true;clearInterval(ping);setTimeout(()=>ws&&ws.close(),300)}};
 }
-/* verhält sich wie eine PeerJS-Verbindung. Vom Spielstand geht nur auf die Reise, was sich geändert hat, einmal pro Sekunde alles */
+/* Vom Spielstand geht nur auf die Reise, was sich geändert hat, einmal pro Sekunde alles */
+function packer(){let old={},n=0;return o=>{if(o.k!=='s')return o;
+  const full=n++%15===0,out={k:'s'};if(full){out.full=1;old={}}for(const k in o){const j=JSON.stringify(o[k]);if(old[k]!==j){old[k]=j;out[k]=o[k]}}return out}}
+function unpacker(){let base=null;return d=>{if(!d||d.k!=='s')return d;if(d.full)base=d;else if(base)base={...base,...d};else return null;return base}}
+/* verhält sich wie eine PeerJS-Verbindung */
 function busConn(bus,wrap,topic){
-  const ev={};let old={},n=0,base=null;
+  const ev={},pack=packer(),unpack=unpacker();
   const c={relay:true,open:true,dataChannel:{get bufferedAmount(){return bus.busy}},on(k,f){ev[k]=f},
     send(o){if(!c.open)return;
-      if(o.k==='s'){const full=n++%15===0,out={k:'s'};if(full){out.full=1;old={}}for(const k in o){const j=JSON.stringify(o[k]);if(old[k]!==j){old[k]=j;out[k]=o[k]}}o=out}
-      bus.pub(topic,wrap(o))},
+      bus.pub(topic,wrap(count(pack(o),1)))},
     close(){if(!c.open)return;bus.pub(topic,wrap({k:'bye'}));c.open=false},
     take(d){if(!c.open||!d)return;if(d.k==='bye'){c.open=false;if(ev.close)ev.close();return}
-      if(d.k==='s'){if(d.full)base=d;else if(base)base={...base,...d};else return;d=base}
-      if(ev.data)ev.data(d)}};
+      count(d,0);d=unpack(d);if(d&&ev.data)ev.data(d)}};
   return c;
 }
 /* Gastgeber: Umleitung für alle Gäste bereithalten, die direkt nicht durchkommen */
@@ -1363,16 +1403,18 @@ function openHost(my){
     if(p!==peer)return;
     const busy=state!=='menu'&&state!=='over';
     if(busy||conns.size>=3){conn.send(conn.hi={k:'no',r:busy?1:2});setTimeout(()=>conn.close(),800);return}
-    const id=nextId++;conns.set(id,{conn,last:performance.now(),f:0,m:0,q:0});conn.send(conn.hi={k:'hi',id});
-    conn.on('data',d=>fromGuest(id,d));conn.on('close',()=>drop(id));conn.on('error',()=>drop(id));lobby();
+    const id=nextId++;conns.set(id,{conn,last:performance.now(),f:0,m:0,q:0,pg:0,pack:packer()});conn.send(conn.hi={k:'hi',id});
+    conn.on('data',d=>{if(!conn.relay)count(d,0);fromGuest(id,d)});conn.on('close',()=>drop(id));conn.on('error',()=>drop(id));lobby();
   }
 }
 function fromGuest(id,d){
-  const c=conns.get(id);if(!c||!d||d.k!=='i')return;c.last=performance.now();c.kl=Math.round(num(d.kl,0,KL.length-1));c.dv=d.dv?1:0;
+  const c=conns.get(id);if(!c||!d)return;
+  if(d.k==='p'){c.last=performance.now();c.pg=num(d.g,0,9999);if(c.conn.open)c.conn.send({k:'q',t:num(d.t,0,1e12)});return}
+  if(d.k!=='i')return;c.last=performance.now();c.kl=Math.round(num(d.kl,0,KL.length-1));c.dv=d.dv?1:0;
   const p=PL.find(p=>p.id===id);if(!p)return;
   const f=num(d.f,0,1e9),m=num(d.m,0,1e9),on=state==='play';
   Object.assign(p.inp,{mx:num(d.x,-1,1),my:num(d.y,-1,1),t:d.t==null?null:num(d.t,-7,7),fol:!!d.o});
-  if(on&&f>c.f)p.inp.fire=true;if(on&&m>c.m)p.inp.mine=true;if(on&&d.w&1)p.inp.wall=true;if(on&&d.w&2)p.inp.tower=true;c.f=f;c.m=m;
+  p.nq=num(d.n,0,1e9);if(on&&f>c.f){p.inp.fire=true;p.fq=f}if(on&&m>c.m)p.inp.mine=true;if(on&&d.w&1)p.inp.wall=true;if(on&&d.w&2)p.inp.tower=true;c.f=f;c.m=m;
   const q=num(d.q,0,1e9);if(q>c.q){c.q=q;(state==='shop'?purchase:buyAt)(p,Math.round(num(d.qk,0,UPS.length+TUPS.length-1)))}
   if(state==='shop'&&d.u===-1&&d.ur===round)purchase(p,-1);
 }
@@ -1404,12 +1446,12 @@ function startOnline(){
 function snapshot(){
   if(state==='menu')return{k:'l',n:conns.size+1,mo:pick};
   return{k:'s',rd:round,w:cols,h:rows,g:walls.map(r=>String.fromCharCode(...r.map(v=>v+48))).join(''),cv:mode==='mid'?CAVES.map(c=>[c.x,c.y,r3(c.hp),r3(c.g||0)]):[],st:state,ms:msg,lv:level,li:lives,sc:score,mo:mode,
-    p:PL.map(p=>[p.id,p.ci,r3(p.x),r3(p.y),r3(p.a),r3(p.t),p.dead?1:0,p.wins,p.pw.map(r3),p.coins,p.up,p.sh,r3(p.inv),p.done,p.lv,r3(p.rt),r3(p.zt),r3(p.br),r3(p.fz),p.got,p.gk,p.kl,p.vis>0?1:0]),
+    p:PL.map(p=>[p.id,p.ci,r3(p.x),r3(p.y),r3(p.a),r3(p.t),p.dead?1:0,p.wins,p.pw.map(r3),p.coins,p.up,p.sh,r3(p.inv),p.done,p.lv,r3(p.rt),r3(p.zt),r3(p.br),r3(p.fz),p.got,p.gk,p.kl,p.vis>0?1:0,r3(p.vx),r3(p.vy),p.nd||0,r3(p.nt||0),p.fk||0]),
     th:theme,te:String.fromCharCode(...[...TER].map(v=>v+48)),tw:TU.map(t=>[t.x,t.y,t.own?t.own.id:-1,r3(t.hp),r3(t.t),t.big,r3(t.cap),t.up,t.art,r3(t.dn||0)]),pd:PEND.map(o=>[o.x,o.y,o.own.id,o.tw?0:o.v]),
     sT:r3(shopT),mt:r3(midT),zs:state==='shop'||state==='over'?[...STAT].map(([i,s])=>[i,...s.map(v=>v.map(Math.round))]):0,sh:SHOP,
     i:I.map(i=>[r3(i.x),r3(i.y),i.k,i.t>20?99:r3(i.t),i.v||0]),
     e:E.map(e=>[e.id,e.k,r3(e.x),r3(e.y),r3(e.a),r3(e.t),e.hp||0,e.fz>0?1:0,e.vis>0?1:0,e.mh||0,r3(e.r),(e.sn>0?1:0)|(e.hd>0?2:0)|(e.arm?4:0)|(e.mini?8:0)|(e.pa?16:0),e.ph||0]),rs:RES.length,wn:WARN.map(w=>[r3(w.x),r3(w.y),r3(w.r),r3(w.t),r3(w.m),r3(w.a),r3(w.l),r3(w.w)]),
-    b:B.map(b=>[r3(b.x),r3(b.y),r3(b.vx),r3(b.vy),b.big||0,PL.includes(b.own)?b.own.ci:-1]),
+    b:B.map(b=>[r3(b.x),r3(b.y),r3(b.vx),r3(b.vy),b.big||0,PL.includes(b.own)?b.own.ci:-1,b.max-b.b,b.tw?1:0]),
     m:M.map(m=>[r3(m.x),r3(m.y),r3(m.t),PL.includes(m.own)?m.own.id:-1]),
     f:fx.map(f=>[r3(f.x),r3(f.y),r3(f.t),f.m,f.r||0])};
 }
@@ -1417,7 +1459,7 @@ async function joinGame(){
   const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(c.length!==5){$('err').textContent='Der Code hat 5 Zeichen.';return}
   $('inCode').blur();
-  const my=++sess;role='guest';lastHost=0;fireN=mineN=buyN=0;shopRound=-1;choice=null;useControls();
+  const my=++sess;role='guest';lastHost=0;fireN=mineN=buyN=0;sent=[];hist=[];NET.ping=[];shopRound=-1;choice=null;useControls();
   $('waitT').textContent='Verbinde …';$('waitS').textContent='Code '+c;show('sWait');
   try{await loadPeer()}catch{if(my===sess)leave('Online-Dienst nicht erreichbar. Bist du im Internet?');return}
   if(my!==sess)return;
@@ -1427,13 +1469,16 @@ async function joinGame(){
   p.on('error',e=>{if(p!==peer||relay)return;if(e.type==='peer-unavailable'||lastHost)peerError(e);else detour()});
   p.on('open',()=>{if(p!==peer||hostConn||relay)return;
     const conn=hostConn=p.connect(PRE+c,{reliable:true,serialization:'json'}),mine=()=>p===peer&&hostConn===conn;
-    conn.on('data',d=>{if(mine())fromHost(d)});
+    const unpack=unpacker();conn.on('data',d=>{if(!mine())return;count(d,0);d=unpack(d);if(d)fromHost(d)});
     const end=()=>{if(!mine())return;if(lastHost)leave('Die Verbindung zum Spiel wurde beendet.');else detour()};
     conn.on('close',end);conn.on('error',end)});
   setTimeout(detour,5000);
 }
 function fromHost(d){
-  if(!d)return;lastHost=performance.now();
+  if(!d)return;const jetzt=performance.now();
+  if(d.k==='q'){lastHost=jetzt;NET.ping.push(jetzt-num(d.t,0,1e12));if(NET.ping.length>10)NET.ping.shift();return}
+  if(d.k==='s'){NET.n++;NET.gap=Math.max(NET.gap,jetzt-NET.at);NET.at=jetzt}
+  lastHost=jetzt;
   if(d.k==='no'){leave(d.r===1?'Dieses Spiel läuft schon. Warte, bis die Partie vorbei ist.':'Dieses Spiel ist schon voll.');return}
   if(d.k==='hi'){myId=d.id;return}
   if(d.k==='l'){state='menu';$('waitT').textContent='Verbunden!';
@@ -1445,8 +1490,10 @@ function fromHost(d){
   if(w!==cols||h!==rows){cols=w;rows=h;layout()}
   if(Array.isArray(d.sh))SHOP=d.sh.slice(0,12).map(o=>[num(o[0],0,60),num(o[1],0,60),o[2]?1:0]);
   round=d.rd;state=d.st;shopT=num(d.sT,0,99);msg=String(d.ms);level=d.lv;lives=num(d.li,0,9);score=d.sc;if(mode!==d.mo){mode=d.mo;layout()}
+  /* ich = mein Panzer läuft in der Vorhersage weiter und wird nur sanft berichtigt */
+  const ich=!fresh&&was==='play'&&state==='play'&&P.id===myId&&!P.dead?P:null;
   const sync=(old,id,x,y,a,t,base)=>{const o=old.find(o=>o.id===id);
-    if(!o||fresh||Math.hypot(o.x-x,o.y-y)>1.5)return{...base,id,x,y,a,t,g:[x,y,a,t]};
+    if(!o||fresh||o!==ich&&Math.hypot(o.x-x,o.y-y)>1.5)return{...base,id,x,y,a,t,g:[x,y,a,t]};
     o.g=[x,y,a,t];return Object.assign(o,base)};
   PL=d.p.map(([id,ci,x,y,a,t,dead,wins,pw,coins,up,sh,inv,done,lv,rt,zt,br,fz,got,gk,k,vis])=>{ci=num(ci,0,3);k=Math.round(num(k,0,KL.length-1));return sync(PL,id,x,y,a,t,{ci,dead,wins,pw:pw.map(v=>num(v,0,99)),coins:num(coins,0,1e6),up:UPS.map((u,k)=>num(up[k],0,u.p.length)),sh:num(sh,0,9),inv:num(inv,0,9),done,lv:num(lv,0,5),rt:num(rt,0,9),zt:num(zt,0,9),br:num(br,0,99),fz:num(fz,0,9),got:num(got,0,1e6),gk:Math.round(num(gk,0,ITEMS.length-1)),kl:k,r:KL[k].r,z:KL[k].z,vis:vis?1:0,c:TEAM[ci].c,d:TEAM[ci].d})});
   P=PL.find(p=>p.id===myId)||PL[0];pickNote();
@@ -1463,18 +1510,52 @@ function fromHost(d){
   TU=(d.tw||[]).slice(0,24).map(([x,y,o,hp,t,big,cap,up,art,dn])=>({dn:num(dn,0,99),x:num(x,0,60),y:num(y,0,60),own:PL.find(p=>p.id===o)||null,hp:num(hp,0,999),t:num(t,-99,99),big:big?1:0,cap:num(cap,0,1),up:[0,1,2].map(j=>Math.round(num(up&&up[j],0,TUPS[j].p.length))),art:Math.round(num(art,0,3))}));
   PEND=(d.pd||[]).slice(0,80).map(([x,y,o,v])=>({x:num(x,0,60),y:num(y,0,60),own:PL.find(p=>p.id===o)||null,tw:!v,v:Math.round(num(v,0,STEEL))}));
   {const g=TU.find(t=>t.big);if(g0&&g){if(g.dn&&!g0.dn)say(DOWN,3);else if(g0.dn&&!g.dn)say(g.own?TEAM[g.own.ci].n+' hat das große Geschütz erobert!':'Das große Geschütz schießt wieder!')}}
-  B=d.b.map(([x,y,vx,vy,big,ci])=>({x,y,vx,vy,big,own:PL.find(p=>p.ci===ci)||null}));
+  const me=d.p.find(q=>q[0]===myId),live=ich===P&&!P.dead;
+  if(live)reconcile(me);else{hist=[];P.vx=P.vy=0;P.cd=0;if(me&&!P.dead){P.x=me[2];P.y=me[3]}}
+  /* eigene Kugeln laufen in derselben Zeit wie der eigene Panzer; noch nicht bestätigte Schüsse (gh) bleiben */
+  B=[...d.b.map(([x,y,vx,vy,big,ci,left,tw])=>{const b={x,y,vx,vy,big,b:0,max:num(left,0,99),tw,own:PL.find(p=>p.ci===ci)||null};if(live&&b.own===P)glide(b,lead);return b}),
+    ...live?B.filter(b=>b.gh>num(me[27],0,1e9)&&b.age<1):[]];
   M=d.m.map(([x,y,t,o])=>({x,y,t,own:PL.find(p=>p.id===o)||null}));
   fx=d.f.map(([x,y,t,m,r])=>({x,y,t,m,r}));
   if(state==='over'){if(was!=='over'||$('sOver').hidden)showOver()}else if(state!=='shop')show(null);
 }
+/* Vorhersage beim Gast: Der eigene Panzer reagiert sofort. Jede Eingabe hat eine Nummer; der Gastgeber meldet, welche er
+   zuletzt benutzt hat und wie lange schon. Alles danach wird auf seinen Stand noch einmal draufgerechnet. */
+let gc=0,sent=[],hist=[],lead=0,seqN=0,lastSend=0,gi=noInput(),gs=gi,gw=0;
+function sendInput(i){
+  lastSend=performance.now();if(!hostConn||!hostConn.open)return;gs=i;
+  hostConn.send(count({k:'i',n:++seqN,x:r3(i.mx),y:r3(i.my),t:i.t===null?null:r3(i.t),o:i.fol,f:fireN,m:mineN,w:gw,kl:myKl,dv:phone?1:0,u:choice,ur:shopRound,q:buyN,qk:buyK},hostConn.relay?-1:1));
+  gw=0;sent.push({n:seqN,c:gc});if(sent.length>150)sent.shift()}
+function reconcile(q){
+  const[x,y,a]=[q[2],q[3],q[4]],s=sent.find(s=>s.n===q[25]);
+  if(!s){if(Math.hypot(P.x-x,P.y-y)>1.5){P.x=x;P.y=y}return}
+  sent=sent.filter(o=>o.n>=s.n);const C=s.c+num(q[26],0,99);hist=hist.filter(h=>h.c+h.dt>C&&h.c>gc-1.5);
+  lead+=(cl(gc-C,0,.35)-lead)*.12;
+  const x0=P.x,y0=P.y,a0=P.a,t0=P.t;P.x=x;P.y=y;P.a=a;P.vx=num(q[23],-20,20);P.vy=num(q[24],-20,20);
+  for(const h of hist)walk(P,h,Math.min(h.dt,h.c+h.dt-C));
+  P.t=t0;const e=Math.hypot(P.x-x0,P.y-y0),x1=P.x,y1=P.y;NET.err=Math.max(NET.err,e);P.a=a0+adiff(a0,P.a)*.2;
+  if(e<1.5){P.x=x0+(x1-x0)*.2;P.y=y0+(y1-y0)*.2;const X=Math.floor(P.x),Y=Math.floor(P.y);if(wallAt(X,Y)||wet(X,Y)&&terAt(X,Y)!==LAVA){P.x=x1;P.y=y1}else resolve(P)}}
+/* Kugel beim Gast weiterbewegen, mit Abprallen. off = hier ist sie vermutlich eingeschlagen, der Gastgeber entscheidet */
+function glide(b,dt){const n=Math.ceil(Math.hypot(b.vx,b.vy)*dt/.15);
+  for(let i=0;i<n&&!b.off;i++){const nx=b.x+b.vx*dt/n,ny=b.y+b.vy*dt/n,w=wallAt(Math.floor(nx),Math.floor(ny));
+    if(!w){b.x=nx;b.y=ny}
+    else if(soft(Math.floor(nx),Math.floor(ny))||w>=CAVE||b.b>=b.max)b.off=1;
+    else{b.b++;const wx=wallAt(Math.floor(nx),Math.floor(b.y)),wy=wallAt(Math.floor(b.x),Math.floor(ny));if(wx||!wy)b.vx*=-1;if(wy||!wx)b.vy*=-1}
+    if(b.own===P)for(const t of[...PL,...E])if(t!==P&&!t.dead&&!(t.hd>0)&&!friend(P,t)&&Math.hypot(t.x-b.x,t.y-b.y)<t.r)b.off=1}}
 function guestUpdate(dt){
   if(state!=='play'&&state!=='between')return;
-  const k=1-Math.exp(-dt*18);
-  for(const o of [...PL,...E]){const[x,y,a,t]=o.g||[o.x,o.y,o.a,o.t];o.x+=(x-o.x)*k;o.y+=(y-o.y)*k;o.a+=adiff(a,o.a)*k;o.t+=adiff(t,o.t)*k}
-  if(state!=='play'){fireReq=mineReq=wallReq=towReq=false;return}
-  const t=aimAngle();if(t!==null)P.t=t;
-  for(const b of B){const nx=b.x+b.vx*dt,ny=b.y+b.vy*dt;if(!wallAt(Math.floor(nx),Math.floor(ny))){b.x=nx;b.y=ny}}
+  const k=1-Math.exp(-dt*18),go=state==='play'&&!P.dead&&P.id===myId;
+  for(const o of [...PL,...E]){if(go&&o===P)continue;const[x,y,a,t]=o.g||[o.x,o.y,o.a,o.t];o.x+=(x-o.x)*k;o.y+=(y-o.y)*k;o.a+=adiff(a,o.a)*k;o.t+=adiff(t,o.t)*k}
+  if(state!=='play'){fireReq=mineReq=wallReq=towReq=false;gi=noInput();return}
+  const i=gi=localInput(),now=performance.now();let eil=i.mine||i.wall||i.tower||Math.hypot(i.mx-gs.mx,i.my-gs.my)>.08;
+  if(i.fire)fireN++;if(i.mine)mineN++;gw|=(i.wall?1:0)|(i.tower?2:0);
+  if(go){P.cd=(P.cd||0)-dt;if(i.t!==null)P.t=i.t;
+    if(i.fire&&!P.pw[3]){const n=B.length;if(pull(P)){eil=true;for(const b of B.slice(n))b.gh=fireN}}}
+  /* Lenken und Schießen sofort melden, nicht erst beim nächsten Takt */
+  if(eil&&now-lastSend>(hostConn&&hostConn.relay?35:12))sendInput(i);
+  if(go&&now-lastHost<700){hist.push({c:gc,dt,mx:i.mx,my:i.my,fol:i.fol});walk(P,i,dt);if(i.t!==null)P.t=i.t}
+  gc+=dt;
+  for(const b of B){b.age=(b.age||0)+dt;glide(b,dt)}
   for(const m of M)m.t-=dt;for(const w of WARN)w.t-=dt;
   fx.forEach(f=>f.t-=dt);fx=fx.filter(f=>f.t>0);
 }
@@ -1484,13 +1565,13 @@ setInterval(()=>{
     const s=snapshot();
     for(const[id,c]of [...conns]){
       if(now-c.last>TIMEOUT){drop(id);continue}
-      if(c.conn.relay&&tick%2)continue;const ch=c.conn.dataChannel;if(c.conn.open&&(!ch||ch.bufferedAmount<20000))c.conn.send(s);
+      if(c.conn.relay&&tick%2)continue;const ch=c.conn.dataChannel;if(c.conn.open&&(!ch||ch.bufferedAmount<20000))c.conn.send(c.conn.relay?s:count(c.pack(s),1));
     }
   }else if(role==='guest'&&lastHost){
     if(now-lastHost>TIMEOUT){leave('Die Verbindung zum Gastgeber ist abgerissen.');return}
-    if(!hostConn||!hostConn.open||hostConn.relay&&tick%2)return;
-    let i=noInput();if(state==='play'){i=localInput();if(i.fire)fireN++;if(i.mine)mineN++}
-    hostConn.send({k:'i',x:r3(i.mx),y:r3(i.my),t:i.t===null?null:r3(i.t),o:i.fol,f:fireN,m:mineN,w:(i.wall?1:0)+(i.tower?2:0),kl:myKl,dv:phone?1:0,u:choice,ur:shopRound,q:buyN,qk:buyK});
+    if(!hostConn||!hostConn.open)return;
+    if(tick%15===0)hostConn.send({k:'p',t:now,g:Math.round(ping())});
+    if(now-lastSend>=(hostConn.relay?60:25))sendInput(state==='play'&&!document.hidden?gi:noInput());
   }
 },33);
 
@@ -1938,7 +2019,7 @@ function draw(){
   if(state==='play'&&!P.dead&&(aim||(ajoy&&Math.hypot(ajoy.x-ajoy.x0,ajoy.y-ajoy.y0)>8)))aimLine();
   drawBushes();
   /* Kugeln von Spielern in ihrer Panzerfarbe, die der Computerpanzer schwarz */
-  for(const b of B){const x=ox+b.x*S,y=oy+b.y*S,col=PL.includes(b.own)?b.own.c:'';
+  for(const b of B){if(b.off)continue;const x=ox+b.x*S,y=oy+b.y*S,col=PL.includes(b.own)?b.own.c:'';
     if(b.big===2){const v=Math.hypot(b.vx,b.vy)||1;ctx.lineCap='round';for(const[c,l,w]of[['rgba(255,150,40,.7)',.65,.16],[col||'#d6336c',.28,.2]]){ctx.strokeStyle=c;ctx.lineWidth=w*S;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-b.vx/v*l*S,y-b.vy/v*l*S);ctx.stroke()}ctx.lineCap='butt';continue}
     shell(x,y,Math.atan2(b.vy,b.vx),(b.big?1:.62)*S,b.big===3?'#1aa3d4':col||'#33363d',b.big===3?'#0b5f80':col?b.own.d:'#111')}
   for(const f of fx){const k=cl(f.t/f.m,0,1);ctx.fillStyle=`rgba(255,140,30,${k})`;ctx.beginPath();ctx.arc(ox+f.x*S,oy+f.y*S,(1-k)*S*(f.r||.9)+.2*S,0,7);ctx.fill()}
@@ -1972,7 +2053,8 @@ function draw(){
   if(noteT>0)bar(note,HUD+(P.dead&&arena()&&E.some(e=>e.bo&&!e.pa)?74:50),32,'bold 15px -apple-system,sans-serif');
 }
 let last=performance.now();
-function loop(n){const dt=cl((n-last)/1000,0,.05);last=n;update(dt);draw();requestAnimationFrame(loop)}
+function loop(n){const dt=cl((n-last)/1000,0,.05),t=performance.now();NET.fr++;NET.long=Math.max(NET.long,n-last);last=n;update(dt);draw();NET.ms+=performance.now()-t;dbgTick();requestAnimationFrame(loop)}
+$('bDbg').onclick=()=>setDbg(!dbg,1);try{setDbg(!!localStorage.getItem('pa-debug'))}catch{}
 PL=[P=newPlayer(0,0)];setPhone(phone);newLevel();requestAnimationFrame(loop);
 if(/^#[A-Za-z0-9]{5}$/.test(location.hash))$('inCode').value=location.hash.slice(1).toUpperCase();
 </script>
