@@ -114,6 +114,14 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 #ui.low #foes button{min-height:32px}#ui.low .go button{min-height:40px;font-size:15px}
 #ui.low .set{gap:12px}#ui.low #modeInfo{font-size:13px;line-height:1.3}#ui.low .set h3{font-size:12px;margin:0 0 2px}#ui.low .set button{min-height:36px;font-size:13px;padding:4px 7px}#ui.low .set .kl button{font-size:12.5px;padding:4px 2px}
 #ui.low #err:empty{display:none}
+/* Einstellungen */
+#ui #sSet{max-width:680px;gap:10px;text-align:left}#ui.low #sSet:not([hidden]){display:flex;max-width:680px;gap:7px}
+#sSet .top{display:flex;gap:10px;align-items:center;justify-content:space-between}#ui #sSet .top button{min-height:38px;font-size:15px}
+#sSet h2{margin:8px 0 0;font-size:18px}#sSet p{font-size:14px;opacity:.85}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.rows>div{display:flex;flex-direction:column;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.1)}
+.rows span{font-size:13px;line-height:1.3;opacity:.85;margin-bottom:7px}#ui .rows button{min-height:38px;padding:5px 8px;font-size:15px}.rows .seg{margin-top:auto}
+#ui.low #bShare,#ui.low #bRules{grid-column:auto}
 /* Handy hochkant: Karten untereinander */
 @media(max-width:600px){#ui:not(.low) #sMenu{gap:12px}#ui:not(.low) .modes{grid-template-columns:1fr}#ui:not(.low) .mode{padding:12px;gap:8px}#ui:not(.low) .join button{flex:1}#ui:not(.low) .set{flex-wrap:wrap}#ui:not(.low) .set>div{flex:1 1 0}#ui:not(.low) .set .own{flex:1 1 100%}#ui:not(.low) .set .kl button{font-size:13px}}
 </style>
@@ -140,12 +148,11 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
         <div class="go"><button id="bSoloMid">Allein spielen</button><button id="bHostMid">Online spielen</button></div>
       </div>
     </div>
-    <div class="join"><input id="inCode" maxlength="5" placeholder="CODE" aria-label="Spielcode" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="bJoin" class="alt">Mit Code beitreten</button></div>
+    <div class="join"><input id="inCode" maxlength="3" inputmode="numeric" placeholder="CODE" aria-label="Spielcode, drei Ziffern" autocomplete="off" spellcheck="false"><button id="bJoin" class="alt">Mit Code beitreten</button></div>
     <div class="set">
       <div class="own"><h3>Dein Panzer</h3><div class="kl"></div></div>
       <div><h3>Gerät</h3><div class="seg" id="dev" role="group" aria-label="Gerät"><button>PC</button><button>Handy</button></div></div>
-      <div id="steer"><h3>Steuerung</h3><div class="seg" role="group" aria-label="Steuerung am Handy"><button id="bJoy" aria-pressed="true">Joysticks</button><button id="bTilt" aria-pressed="false">Neigen</button></div></div>
-      <div><h3 title="Am PC auch mit F3">Debug (F3)</h3><div class="seg"><button id="bDbg" aria-pressed="false" aria-label="Debug-Anzeige">Aus</button></div></div>
+      <div><h3>Regeln und mehr</h3><button id="bSet" class="alt">Einstellungen</button></div>
     </div>
     <p id="err" role="status"></p>
     <p id="hint" hidden>Das Spiel läuft im Querformat: Dreh dein Handy nach links.</p>
@@ -156,10 +163,22 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
     <div id="tutPage" role="tabpanel" tabindex="-1"></div>
     <div class="nav"><button id="tutPrev" class="alt">Zurück</button><button id="tutNext">Weiter</button></div>
   </section>
+  <section id="sSet" hidden>
+    <div class="top"><h1>Einstellungen</h1><button id="setBack" class="alt">Zurück</button></div>
+    <h2>Spielregeln</h2><p>Online gelten die Regeln des Gastgebers.</p>
+    <div class="rows" id="setRules"></div>
+    <h2>Anzeige und Steuerung</h2>
+    <div class="rows" id="setView">
+      <div id="steer"><b>Steuerung</b><span>Fahren mit dem Daumen oder durch Neigen</span><div class="seg" role="group" aria-label="Steuerung am Handy"><button id="bJoy" aria-pressed="true">Joysticks</button><button id="bTilt" aria-pressed="false">Neigen</button></div></div>
+      <div><b>Debug-Anzeige</b><span>Messwerte wie Ping und Bilder pro Sekunde, am PC auch mit F3</span><div class="seg"><button id="bDbg" aria-pressed="false" aria-label="Debug-Anzeige">Aus</button></div></div>
+    </div>
+    <button id="setReset" class="alt">Alles zurücksetzen</button>
+  </section>
   <section id="sHost" hidden>
     <p>Dein Spielcode</p>
-    <p id="code">·····</p>
+    <p id="code">···</p>
     <button id="bShare" class="alt">Einladung teilen</button>
+    <button id="bRules" class="alt">Regeln ändern</button>
     <p id="count" role="status"></p>
     <div class="seg" role="group" aria-label="Spielmodus"><button id="bArena" aria-pressed="true">Arenamodus</button><button id="bMid" aria-pressed="false">Zentrumsmodus</button></div>
     <div class="seg" id="arenaArt" role="group" aria-label="Spielart im Arenamodus"><button id="bCoop" aria-pressed="true">Koop</button><button id="bDuel" aria-pressed="false">Duell</button></div>
@@ -196,11 +215,27 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script>
 const $=id=>document.getElementById(id);
 /* Bei jeder neuen Version um 1 erhöhen. Online finden sich nur Spieler mit derselben Nummer */
-const VERSION=23;$('ver').textContent='Version '+VERSION;
+const VERSION=25;$('ver').textContent='Version '+VERSION;
 const cv=$('c');let ctx=cv.getContext('2d');
 let W,H,S,ox,oy,cols,rows,walls,P,PL=[],E,B,M=[],level=1,lives=3,state='menu',msg='',msgT=0,score=0,mode='solo',round=0,nextE=1,note='',noteT=0;
 let HUD=34,tut=null;
-const WIN=5,MAXL=5,rnd=n=>Math.floor(Math.random()*n),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* Einstellungen: OPT = auf diesem Gerät gewählt, RU = Regeln der laufenden Partie (online die des Gastgebers).
+   Je Eintrag: Schlüssel, Name, Erklärung, Auswahl; der erste Wert in RDEF ist der normale */
+const RULES=[['ku','Eigene Kugeln','Wenn sie abprallen und zu dir zurückkommen',[[1,'Treffen mich'],[0,'Harmlos']]],
+    ['mi','Eigene Minen','Wenn du zu nah an der Explosion stehst',[[1,'Treffen mich'],[0,'Harmlos']]],
+    ['un','Minen der Gegner','Im Zentrum und im Duell',[[1,'Unsichtbar'],[0,'Sichtbar']]],
+    ['kis','Kisten','Im Zentrumsmodus',[[1,'An'],[0,'Aus']]],
+    ['lv','Leben','Im Zentrumsmodus',[[1,'1'],[3,'3'],[5,'5']]],
+    ['win','Siege im Duell','So viele Runden muss man gewinnen',[[3,'3'],[5,'5'],[7,'7']]]],
+  VIEWS=[['ziel','Ziellinie','Zeigt, wohin dein Schuss fliegt',[[1,'An'],[0,'Aus']]],['joy','Größe der Joysticks','Nur am Handy',[[0,'Klein'],[1,'Normal'],[2,'Groß']]]],
+  RDEF={ku:1,mi:1,un:1,kis:1,lv:3,win:5,ziel:1,joy:1};
+let OPT={...RDEF};try{const o=JSON.parse(localStorage.getItem('pa-regeln')||'{}');for(const[k,,,l]of[...RULES,...VIEWS])if(l.some(([v])=>v===o[k]))OPT[k]=o[k]}catch{}
+let RU={...OPT};
+const packRules=o=>RULES.map(([k])=>o[k]),readRules=a=>{const o={...RDEF};if(Array.isArray(a))RULES.forEach(([k,,,l],i)=>{if(l.some(([v])=>v===a[i]))o[k]=a[i]});return o},
+  /* was von den normalen Regeln abweicht */
+  ruleText=(o,m)=>{const t=[];if(!o.ku)t.push('eigene Kugeln harmlos');if(!o.mi)t.push('eigene Minen harmlos');if(!o.un&&m!=='coop')t.push('alle Minen sichtbar');if(m==='mid'){if(!o.kis)t.push('keine Kisten');if(o.lv!==3)t.push(o.lv+' Leben')}
+    return t.length?' Geändert: '+t.join(', ')+'.':''};
+const MAXL=5,rnd=n=>Math.floor(Math.random()*n),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TYPES=[{c:'#9a6a3a',d:'#6b4421',sp:0,fr:2.2,m:1,gold:1},{c:'#c23b3b',d:'#862020',sp:1.5,fr:1.6,m:2,gold:1},{c:'#3a9a4a',d:'#22672d',sp:2.1,fr:1.0,m:3,gold:2},
   /* nur aus Höhlen: flinker Späher und schwerer Panzer (hp = Treffer, z = Größe, gold = Münzen) */
   {c:'#e6b52e',d:'#8f6a10',sp:2.8,fr:2,m:1,gold:1,r:.3,z:.82},{c:'#56606e',d:'#1d232c',sp:.9,fr:1.4,m:2,gold:4,r:.42,z:1.2,hp:5,mh:5},
@@ -336,7 +371,7 @@ let JR=60,JM=50,JF=40,BR=26,cB={x:0,y:0},cW={x:0,y:0},cT={x:0,y:0};
 /* Map so groß wie möglich. MINE und MAUER liegen durchsichtig an den Rändern, Joysticks erscheinen nur unter dem Daumen */
 function layout(){if(!cols)return;
   const m=touch()?0:6;S=Math.min((W-2*m)/cols,(H-HUD-2*m)/rows);ox=(W-cols*S)/2;oy=HUD+(H-HUD-rows*S)/2;
-  JR=cl(Math.min(W,H)*.14,40,60);JM=JR*.83;JF=JR*.67;BR=24;const y=oy+rows*S/2;
+  JR=cl(Math.min(W,H)*.14,40,60)*[.8,1,1.25][OPT.joy];JM=JR*.83;JF=JR*.67;BR=24;const y=oy+rows*S/2;
   cB={x:BR+16,y};cW={x:W-BR-16,y:y-54};cT={x:W-BR-16,y:y+54}}
 /* Map-Format mit etwa gleich vielen Feldern wählen, das den Bildschirm am besten füllt. Online gilt am PC das Standardformat, weil die anderen andere Bildschirme haben */
 const FMT=[[31,18],[35,16],[27,21],[24,23]],FMTTUT=[[22,13],[25,11],[19,15],[17,17]],FMTMID=[[39,23],[47,19],[43,21],[35,25],[31,29]],
@@ -382,21 +417,29 @@ const score2=(p,n)=>{p.pr+=n;p.pt+=n};
 const kills=p=>(STAT.get(p.id)||[0,zero()])[1][0],rank=()=>[...PL].sort((a,b)=>b.pt-a.pt||kills(b)-kills(a));
 /* Kopfgeld: ab 2 Abschüssen in Folge oder für den, der mit mindestens 3 Punkten führt */
 function bounty(p){if(p.lv<1)return 0;const o=Math.max(0,...PL.filter(q=>q!==p).map(q=>q.pt));return Math.min(20,(p.ks>1?4+2*p.ks:0)+(p.pt>=o+3?6:0))}
-/* Kiste: fällt mitten zwischen die Spieler, wer zuerst da ist, bekommt sie. t = Sekunden bis zur Landung, who = -1 noch da, -2 verbrannt, sonst Spieler */
+/* Kiste: fällt dorthin, wo alle Startplätze gleich weit entfernt sind, wer zuerst da ist, bekommt sie. t = Sekunden bis zur Landung, who = -1 noch da, -2 verbrannt, sonst Spieler */
 const KFIRST=60,KGAP=80,KWAIT=10,KGOLD=15;let KI=null,kiT=KFIRST;
+/* Fahrweg von einem Feld zu allen anderen; Blöcke, die man erst wegschießen muss, zählen als Umweg */
+function ways(x,y){const D=new Float32Array(cols*rows).fill(1e9),q=[[y*cols+x]];D[q[0][0]]=0;
+  for(let d=0;d<q.length;d++)for(const k of q[d]||[]){if(D[k]<d)continue;const a=k%cols,b=(k-a)/cols;
+    for(const[i,j]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]]){const w=wallAt(i,j);if(w&&!soft(i,j)||wet(i,j))continue;
+      const n=d+1+(w?Math.ceil(1+hits(w)*.5):0),m=j*cols+i;if(n<D[m]){D[m]=n;(q[n]=q[n]||[]).push(m)}}}
+  return D}
 function crate(dt){
   if(KI&&KI.who===-1){KI.t=Math.max(0,KI.t-dt);
     if(outside(KI))KI.who=-2;
     if(KI.t<=0&&KI.who===-1){const p=PL.find(p=>!p.dead&&Math.hypot(p.x-KI.x,p.y-KI.y)<p.r+.45);
       if(p){KI.who=p.id;gain(p,KGOLD);addSh(p,1);use(p,[0,2,7][KI.n%3]);fx.push({x:KI.x,y:KI.y,t:.6,m:.6,r:1.4})}}
     return}
-  if((kiT-=dt)>0||midT>ZT-20)return;
-  /* möglichst gleich weit von allen, die noch leben */
-  const l=PL.filter(p=>p.lv>0).map(p=>p.dead?{x:p.home[0]+.5,y:p.home[1]+.5}:p),cells=[...okCells];let best=1e9,to=null;
-  for(let q=0;q<250;q++){const k=cells[rnd(cells.length)],cx=k%cols,cy=Math.floor(k/cols),x=cx+.5,y=cy+.5;
-    if(wallAt(cx,cy)||wet(cx,cy)||outside({x,y},midT+45)||Math.max(Math.abs(x-cols/2),Math.abs(y-rows/2))<6||shops().some(o=>Math.hypot(o.x-x,o.y-y)<1.5))continue;
-    const d=l.map(p=>Math.hypot(p.x-x,p.y-y)),v=Math.max(...d)-Math.min(...d)+(Math.min(...d)<6?20:0)+Math.random();if(v<best){best=v;to={x,y}}}
+  if(!RU.kis||(kiT-=dt)>0||midT>ZT-20)return;
+  /* gleicher Fahrweg von den Startplätzen aller, die noch leben. Wo man gerade steht, zählt kaum: Sonst bekäme sie, wer zu Hause bleibt.
+     ka = wie viel weiter als der Schnitt jemand es bisher hatte, das gleichen die nächsten Kisten aus */
+  const l=PL.filter(p=>p.lv>0),span=v=>Math.max(...v)-Math.min(...v),H=l.map(p=>ways(...p.home)),N=l.map(p=>p.dead?null:ways(Math.floor(p.x),Math.floor(p.y)));let best=1e9,to=null,tk=0;
+  for(const k of okCells){const cx=k%cols,cy=Math.floor(k/cols),x=cx+.5,y=cy+.5;
+    if(wallAt(cx,cy)||wet(cx,cy)||outside({x,y},midT+45)||Math.max(Math.abs(x-cols/2),Math.abs(y-rows/2))<4||shops().some(o=>Math.hypot(o.x-x,o.y-y)<1.5)||H.some(d=>d[k]>=1e9))continue;
+    const now=N.filter(d=>d&&d[k]<1e9).map(d=>d[k]),h=H.map(d=>d[k]),v=span(h)+.4*span(h.map((d,i)=>d+(l[i].ka||0)))+(now.length?.1*span(now)+(Math.min(...now)<6?6:0):0)+Math.random()*1.5;if(v<best){best=v;to={x,y};tk=k}}
   if(!to){kiT=5;return}
+  {const h=H.map(d=>d[tk]),m=h.reduce((a,b)=>a+b)/h.length;l.forEach((p,i)=>p.ka=(p.ka||0)+h[i]-m)}
   KI={...to,t:KWAIT,who:-1,n:(KI?KI.n:rnd(3))+1};kiT=KGAP}
 /* Meldungen, die jeder Spieler für sich aus dem Spielstand ableitet */
 let seenKi='',seenKn=0;
@@ -493,7 +536,7 @@ function newMid(){
   for(const l of g.loot){const[x,y]=at(l.x,l.y);I.push({x:x+.5,y:y+.5,k:l.k,t:999,v:l.v})}
   /* Startplätze auslosen */
   const sp=g.start.map(([x,y])=>at(x,y));for(let i=sp.length-1;i>0;i--){const j=rnd(i+1);[sp[i],sp[j]]=[sp[j],sp[i]]}
-  PL.forEach((p,i)=>{p.home=sp[i];p.lv=3;p.br=STOCK;respawn(p);p.inv=0});
+  PL.forEach((p,i)=>{p.home=sp[i];p.lv=RU.lv;p.ka=0;p.br=STOCK;respawn(p);p.inv=0});
   /* Mitte: Geschütz zum Erobern und Wächter */
   {const cx=cols>>1,cy=rows>>1;walls[cy-2][cx]=BIGT;TU.push({x:cx,y:cy-2,own:null,hp:BGHP,t:-Math.PI/2,cd:1,big:1,dn:0,calm:0,who:null,cap:0,up:[0,0,0],art:0});foe(BOSS,cx,cy+2,{lr:3})}
   paint(PL[0].home,(x,y,kind)=>{const far=(l,d)=>l.every(([a,b])=>Math.hypot(a-x,b-y)>=d);
@@ -1104,7 +1147,7 @@ function use(p,k){
   else if(k===8){for(const t of[...PL,...E])if(t!==p&&!t.dead&&!t.bo&&!t.tu&&!friend(p,t)&&Math.hypot(t.x-p.x,t.y-p.y)<7)t.fz=PL.includes(t)?2.5:4;fx.push({x:p.x,y:p.y,t:.5,m:.5,r:4})}
   else if(k===9)around(p,16,1);
   else if(k===10)gain(p,8);
-  else if(k===11){if(mode==='mid'&&midT<ZT&&p.lv<3)p.lv++;else if((mode==='solo'||mode==='coop')&&lives<MAXL)lives++;else shield(2)}
+  else if(k===11){if(mode==='mid'&&midT<ZT&&p.lv<RU.lv)p.lv++;else if((mode==='solo'||mode==='coop')&&lives<MAXL)lives++;else shield(2)}
 }
 function pickNote(){if(P.got>seenGot)say(ITEMS[P.gk].n,1.8);seenGot=P.got}
 
@@ -1277,7 +1320,7 @@ function update(dt){
         if(wy||!wx)b.vy*=-1;
       }else{b.x=nx;b.y=ny}
       if(!b.dead)for(const t of [...PL,...E]){
-        if(t.dead||t.hd>0||(t===b.own&&(b.safe||b.age<.2)))continue;
+        if(t.dead||t.hd>0||(t===b.own&&(b.safe||b.age<.2||!RU.ku&&PL.includes(t))))continue;
         if(foes(b.own,t)||t!==b.own&&friend(b.own,t))continue;
         if(Math.hypot(t.x-b.x,t.y-b.y)<t.r+(b.big?.16:.06)){b.dead=1;if(b.sc&&t!==b.own){b.sc=0;zaehl(b.own,3)}if(PL.includes(t)&&t!==b.own&&!t.inv&&Math.random()<.1*sk(t,'schraeg'))fx.push({x:b.x,y:b.y,t:.2,m:.2,r:.3});
           else if(b.own!==t&&PL.includes(b.own)||!spared(t)){hurt(t,Math.max(1,dmg(b)),b.own);if(!t.dead&&!isBoss(t)&&E.includes(t)&&sk(b.own,'kalt'))t.fz=Math.max(t.fz||0,.25*sk(b.own,'kalt'))}burst(b);break}}
@@ -1299,7 +1342,7 @@ function update(dt){
   if(mode==='duel'){
     if(alive.length>1)return;
     const w=alive[0];if(w)w.wins++;
-    if(w&&w.wins>=WIN){state='over';showOver();return}
+    if(w&&w.wins>=RU.win){state='over';showOver();return}
     for(const p of PL)gain(p,p===w?3:4);
     openShop(w?'Runde für '+TEAM[w.ci].n:'Unentschieden','Nächste Runde');
   }
@@ -1339,13 +1382,13 @@ function hurt(t,n=1,by){if(t.dead||t.inv>0||t.hd>0)return;
   if(pl)zaehl(t,1);if(me&&!t.pa)zaehl(by,0);t.dead=1;boom(t);
   if(pl&&mode==='mid'){t.kb=me?by:null;if(me){by.ks++;score2(by,1)}}}
 /* Gegen andere Spieler (Duell, Zentrum) sind Minen Fallen: für die Gegner unsichtbar, sie liegen MLIFE Sekunden und zünden bei Berührung */
-const MLIFE=45,trap=m=>(mode==='mid'||mode==='duel')&&PL.includes(m.own),veiled=(m,p)=>trap(m)&&m.own!==p;
+const MLIFE=45,trap=m=>(mode==='mid'||mode==='duel')&&PL.includes(m.own),veiled=(m,p)=>!!RU.un&&trap(m)&&m.own!==p;
 function layMine(o){if(M.filter(m=>m.own===o).length<maxMines(o)){const m={x:o.x,y:o.y,t:7,own:o};if(trap(m))m.t=MLIFE;M.push(m)}}
 /* zündet die Mine, weil jemand zu nah ist? Fallen sind erst nach einer halben Sekunde scharf */
 function tripped(m){const f=trap(m),z=sk(m.own,'naeher');if(m.t>(f?MLIFE-.5:6.3)||!f&&!z)return false;const R=f?z?1.4:.7:1.1;
   return[...PL,...E].some(t=>t!==m.own&&!t.dead&&!(t.hd>0)&&!(f&&t.inv>0)&&!friend(m.own,t)&&Math.hypot(t.x-m.x,t.y-m.y)<R)}
 function blast(m){if(m.dead)return;m.dead=1;const kr=sk(m.own,'kraft'),R=1.4+.5*kr+(kl(m.own).eig?.3:0);fx.push({x:m.x,y:m.y,t:.6,m:.6,r:R+.1});
-  for(const t of [...PL,...E])if(!t.dead&&!foes(m.own,t)&&!(t===m.own&&(sk(t,'eigen')||kl(t).eig))&&Math.hypot(t.x-m.x,t.y-m.y)<R)hurt(t,3+kr,m.own);
+  for(const t of [...PL,...E])if(!t.dead&&!foes(m.own,t)&&!(t===m.own&&(sk(t,'eigen')||kl(t).eig||!RU.mi&&PL.includes(t)))&&Math.hypot(t.x-m.x,t.y-m.y)<R)hurt(t,3+kr,m.own);
   for(let n=sk(m.own,'split')?4+4*sk(m.own,'split'):0,i=0;i<n;i++){fire({x:m.x,y:m.y,t:i*6.2832/n},m.own,7,0,0);Object.assign(B[B.length-1],{safe:1,tw:1,age:.31,sp:1})}
   if(sk(m.own,'eismine'))for(const t of[...PL,...E])if(t!==m.own&&!t.dead&&!isBoss(t)&&!friend(m.own,t)&&Math.hypot(t.x-m.x,t.y-m.y)<R+1.5)t.fz=Math.max(t.fz||0,1.5*sk(m.own,'eismine'));
   if(mode==='mid')for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(Math.hypot(x+.5-m.x,y+.5-m.y)<R+.1&&soft(x,y))crack(x,y,10+6*kr);
@@ -1380,7 +1423,7 @@ function dbgTick(){
 addEventListener('keydown',e=>{if(e.key==='F3'){e.preventDefault();if(!e.repeat)setDbg(!dbg,1)}});
 
 /* Online: Der Gastgeber rechnet das Spiel, die anderen schicken Eingaben und bekommen den Spielstand. */
-const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PRE='panzer-arena-v'+VERSION+'-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',TIMEOUT=12000;
+const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PRE='panzer-arena-v'+VERSION+'-',TIMEOUT=12000;
 let role=null,peer=null,conns=new Map(),hostConn=null,myId=0,nextId=1,code='',pick='coop',lastHost=0,fireN=0,mineN=0,sess=0;
 const num=(v,a,b)=>{v=Number(v);return Number.isFinite(v)?cl(v,a,b):0},r3=v=>Math.round(v*1000)/1000,r4=v=>Math.round(v*1e4)/1e4;
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=PEERJS;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
@@ -1442,7 +1485,7 @@ function leave(text=''){
   sess++;if(hostConn&&hostConn.relay)hostConn.close();for(const c of conns.values())if(c.conn.relay)c.conn.close();for(const b of buses)b.close();buses=[];
   const p=peer;peer=hostConn=role=null;conns.clear();if(p)p.destroy();
   if(tut){tut=null;$('tut').hidden=true;resize()}
-  mode='solo';state='menu';gyro=false;joy=ajoy=aim=null;fx=[];noteT=0;level=1;lives=3;score=0;STAT.clear();
+  mode='solo';state='menu';RU={...OPT};gyro=false;joy=ajoy=aim=null;fx=[];noteT=0;level=1;lives=3;score=0;STAT.clear();
   PL=[P=newPlayer(0,0)];newLevel();show('sMenu');$('err').textContent=text;
 }
 function peerError(e){
@@ -1452,12 +1495,12 @@ function peerError(e){
   leave(t);
 }
 async function hostGame(){
-  const my=++sess;role='host';useControls();code='';$('code').textContent='·····';lobby();
+  const my=++sess;role='host';useControls();code='';$('code').textContent='···';lobby();
   try{await loadPeer()}catch{if(my===sess)leave('Online-Dienst nicht erreichbar. Bist du im Internet?');return}
   if(my===sess)openHost(my);
 }
 function openHost(my){
-  const c=[...Array(5)].map(()=>ABC[rnd(ABC.length)]).join(''),p=peer=new Peer(PRE+c,ICE);
+  const c=String(100+rnd(900)),p=peer=new Peer(PRE+c,ICE);
   p.on('open',()=>{if(p!==peer)return;if(code!==c)hostBuses(c,accept);code=c;$('code').textContent=c;lobby()});
   p.on('error',e=>{if(p!==peer)return;if(e.type==='unavailable-id'&&!code){p.destroy();openHost(my)}else peerError(e)});
   p.on('disconnected',()=>{if(p===peer&&!p.destroyed)setTimeout(()=>{if(p===peer&&p.disconnected&&!p.destroyed)p.reconnect()},2000)});
@@ -1497,11 +1540,11 @@ function lobby(){
   $('bStart').disabled=$('bAgain').disabled=n<2;
   $('bShare').disabled=!code;
   $('arenaArt').hidden=pick==='mid';$('serie').hidden=pick!=='mid';[...$('serie').children].forEach((b,i)=>b.setAttribute('aria-pressed',serN===1+2*i));$('bArena').setAttribute('aria-pressed',pick!=='mid');$('bCoop').setAttribute('aria-pressed',pick==='coop');$('bDuel').setAttribute('aria-pressed',pick==='duel');$('bMid').setAttribute('aria-pressed',pick==='mid');
-  $('modeInfo').textContent=pick==='coop'?'Zusammen gegen die Computerpanzer, mit gemeinsamen Leben.':pick==='mid'?'Der letzte Panzer gewinnt die Partie. Punkte gibt es für den Platz ('+PLACE.join(', ')+'), je Abschuss 1 und fürs Erobern des großen Geschützes '+TPTS+'. Wer am Ende der Serie vorn liegt, siegt. Mauern (Q) und Türme (R) baust du auf deinem Feld, Minen (Leertaste) sehen die anderen nicht.':'Jeder gegen jeden. Wer zuerst '+WIN+' Runden gewinnt, siegt.';
-  if($('sOver').hidden&&state==='menu')show('sHost');
+  $('modeInfo').textContent=pick==='coop'?'Zusammen gegen die Computerpanzer, mit gemeinsamen Leben.':pick==='mid'?'Der letzte Panzer gewinnt die Partie. Punkte gibt es für den Platz ('+PLACE.join(', ')+'), je Abschuss 1 und fürs Erobern des großen Geschützes '+TPTS+'. Wer am Ende der Serie vorn liegt, siegt. Mauern (Q) und Türme (R) baust du auf deinem Feld, Minen legst du mit der Leertaste.':'Jeder gegen jeden. Wer zuerst '+OPT.win+' Runden gewinnt, siegt.';$('modeInfo').textContent+=ruleText(OPT,pick);
+  if($('sOver').hidden&&$('sSet').hidden&&state==='menu')show('sHost');
 }
 function startOnline(){
-  if(!conns.size)return;
+  if(!conns.size)return;RU={...OPT};
   seenGot=seenKn=0;seenKi='';
   /* Zentrum: weiter in der Serie oder neue Serie */
   const on=pick==='mid'&&mode==='mid'&&state==='over'&&SER[0]<SER[1],old=new Map(PL.map(p=>[p.id,p.pt]));
@@ -1512,8 +1555,8 @@ function startOnline(){
   statRound();next(mode==='coop'?'Level 1':(mode==='mid'?SER[1]>1?'Partie '+SER[0]+' von '+SER[1]:'Zentrumsmodus':'Duell')+'! Du bist '+TEAM[0].n,mode==='coop'?1.4:2);show(null);
 }
 function snapshot(){
-  if(state==='menu')return{k:'l',n:conns.size+1,mo:pick};
-  return{k:'s',ht:r4(simT),rd:round,w:cols,h:rows,g:walls.map(r=>String.fromCharCode(...r.map(v=>v+48))).join(''),cv:mode==='mid'?CAVES.map(c=>[c.x,c.y,r3(c.hp),r3(c.g||0)]):[],st:state,ms:msg,lv:level,li:lives,sc:score,mo:mode,
+  if(state==='menu')return{k:'l',n:conns.size+1,mo:pick,ru:packRules(OPT)};
+  return{k:'s',ru:packRules(RU),ht:r4(simT),rd:round,w:cols,h:rows,g:walls.map(r=>String.fromCharCode(...r.map(v=>v+48))).join(''),cv:mode==='mid'?CAVES.map(c=>[c.x,c.y,r3(c.hp),r3(c.g||0)]):[],st:state,ms:msg,lv:level,li:lives,sc:score,mo:mode,
     p:PL.map(p=>[p.id,p.ci,r3(p.x),r3(p.y),r3(p.a),r3(p.t),p.dead?1:0,p.wins,p.pw.map(r3),p.coins,p.up,p.sh,r3(p.inv),p.done,p.lv,r3(p.rt),r3(p.zt),r3(p.br),r3(p.fz),p.got,p.gk,p.kl,p.vis>0?1:0,r3(p.vx),r3(p.vy),p.qu?r4(p.ge-rest(p)):-1,0,p.fk||0,p.pt,p.pr,p.bt,p.kn,p.kv]),
     th:theme,te:String.fromCharCode(...[...TER].map(v=>v+48)),tw:TU.map(t=>[t.x,t.y,t.own?t.own.id:-1,r3(t.hp),r3(t.t),t.big,r3(t.cap),t.up,t.art,r3(t.dn||0)]),pd:PEND.map(o=>[o.x,o.y,o.own.id,o.tw?0:o.v]),
     sT:r3(shopT),mt:r3(midT),zs:state==='shop'||state==='over'?[...STAT].map(([i,s])=>[i,...s.map(v=>v.map(Math.round))]):0,sh:SHOP,
@@ -1524,8 +1567,8 @@ function snapshot(){
     f:fx.map(f=>[r3(f.x),r3(f.y),r3(f.t),f.m,f.r||0])};
 }
 async function joinGame(){
-  const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(c.length!==5){$('err').textContent='Der Code hat 5 Zeichen.';return}
+  const c=$('inCode').value.replace(/\D/g,'');
+  if(c.length!==3){$('err').textContent='Der Code hat 3 Ziffern.';return}
   $('inCode').blur();
   const my=++sess;role='guest';lastHost=0;fireN=mineN=buyN=0;segs=[];hist=[];NET.ping=[];shopRound=-1;choice=null;useControls();
   $('waitT').textContent='Verbinde …';$('waitS').textContent='Code '+c;show('sWait');
@@ -1550,9 +1593,9 @@ function fromHost(d){
   if(d.k==='no'){leave(d.r===1?'Dieses Spiel läuft schon. Warte, bis die Partie vorbei ist.':'Dieses Spiel ist schon voll.');return}
   if(d.k==='hi'){myId=d.id;return}
   if(d.k==='l'){state='menu';$('waitT').textContent='Verbunden!';
-    $('waitS').textContent=num(d.n,1,4)+' von 4 Spielern sind da · '+(MODES[d.mo]||MODES.coop)+'. Der Gastgeber startet das Spiel.';show('sWait');return}
+    $('waitS').textContent=num(d.n,1,4)+' von 4 Spielern sind da · '+(MODES[d.mo]||MODES.coop)+'. Der Gastgeber startet das Spiel.'+ruleText(readRules(d.ru),d.mo);show('sWait');return}
   if(d.k!=='s')return;
-  const w=num(d.w,1,60),h=num(d.h,1,60),fresh=d.rd!==round||w!==cols,was=state;
+  RU=readRules(d.ru);const w=num(d.w,1,60),h=num(d.h,1,60),fresh=d.rd!==round||w!==cols,was=state;
   walls=[...Array(h)].map((_,y)=>[...String(d.g).slice(y*w,y*w+w)].map(v=>num(v.charCodeAt(0)-48,0,BIGT)));
   if(Array.isArray(d.cv)){if(!fresh&&d.cv.length<CAVES.length)say('Eine Höhle ist zerstört!');CAVES=d.cv.slice(0,8).map(c=>({x:num(c[0],0,60),y:num(c[1],0,60),hp:num(c[2],0,CAVEHP),g:num(c[3],0,1)}))}
   if(w!==cols||h!==rows){cols=w;rows=h;layout()}
@@ -1565,7 +1608,7 @@ function fromHost(d){
   const sync=(old,id,x,y,a,t,base)=>{const o=old.find(o=>o.id===id);
     if(!o||fresh||o!==ich&&Math.hypot(o.x-x,o.y-y)>1.5)return{...base,id,x,y,a,t,tr:[[ht,x,y,a,t]]};
     o.tr.push([ht,x,y,a,t]);if(o.tr.length>16)o.tr.shift();return Object.assign(o,base)};
-  PL=d.p.map(([id,ci,x,y,a,t,dead,wins,pw,coins,up,sh,inv,done,lv,rt,zt,br,fz,got,gk,k,vis,,,,,,pt,pr,bt,kn,kv])=>{ci=num(ci,0,3);k=Math.round(num(k,0,KL.length-1));return sync(PL,id,x,y,a,t,{ci,dead,wins,pw:pw.map(v=>num(v,0,99)),coins:num(coins,0,1e6),up:UPS.map((u,k)=>num(up[k],0,u.p.length)),sh:num(sh,0,9),inv:num(inv,0,9),done,lv:num(lv,0,5),rt:num(rt,0,9),zt:num(zt,0,9),br:num(br,0,99),fz:num(fz,0,9),got:num(got,0,1e6),gk:Math.round(num(gk,0,ITEMS.length-1)),kl:k,r:KL[k].r,z:KL[k].z,vis:vis?1:0,pt:num(pt,0,999),pr:num(pr,0,999),bt:num(bt,0,99),kn:num(kn,0,999),kv:num(kv,0,1e6),c:TEAM[ci].c,d:TEAM[ci].d})});
+  PL=d.p.map(([id,ci,x,y,a,t,dead,wins,pw,coins,up,sh,inv,done,lv,rt,zt,br,fz,got,gk,k,vis,,,,,,pt,pr,bt,kn,kv])=>{ci=num(ci,0,3);k=Math.round(num(k,0,KL.length-1));return sync(PL,id,x,y,a,t,{ci,dead,wins,pw:pw.map(v=>num(v,0,99)),coins:num(coins,0,1e6),up:UPS.map((u,k)=>num(up[k],0,u.p.length)),sh:num(sh,0,9),inv:num(inv,0,9),done,lv:num(lv,0,9),rt:num(rt,0,9),zt:num(zt,0,9),br:num(br,0,99),fz:num(fz,0,9),got:num(got,0,1e6),gk:Math.round(num(gk,0,ITEMS.length-1)),kl:k,r:KL[k].r,z:KL[k].z,vis:vis?1:0,pt:num(pt,0,999),pr:num(pr,0,999),bt:num(bt,0,99),kn:num(kn,0,999),kv:num(kv,0,1e6),c:TEAM[ci].c,d:TEAM[ci].d})});
   P=PL.find(p=>p.id===myId)||PL[0];pickNote();
   SER=Array.isArray(d.se)?d.se.slice(0,2).map(v=>num(v,1,9)):[1,1];KI=Array.isArray(d.ki)?{x:num(d.ki[0],0,60),y:num(d.ki[1],0,60),t:num(d.ki[2],0,99),who:num(d.ki[3],-2,1e6),n:num(d.ki[4],0,99)}:null;if(fresh)seenKi='';midNotes();
   if(Array.isArray(d.zs))STAT=new Map(d.zs.slice(0,8).map(([i,...l])=>[i,[0,1].map(g=>zero().map((_,k)=>num(l[g]&&l[g][k],0,1e7)))]));
@@ -1674,8 +1717,8 @@ function showOver(){
   $('bAgain').textContent=mehr?'Nächste Partie':role&&mode==='mid'&&SER[1]>1?'Neue Serie':'Nochmal';
   $('bAgain').hidden=role==='guest';$('bAgain').disabled=role==='host'&&!conns.size;show('sOver');
 }
-function startSolo(){role=null;mode='solo';level=1;lives=3;score=0;fx=[];useControls();PL=[P=newPlayer(0,0,myKl)];statRound();next('Level 1',1.2);show(null)}
-function startSoloMid(){role=null;mode='mid';SER=[1,1];seenGot=seenKn=0;seenKi='';score=0;fx=[];useControls();PL=[P=newPlayer(0,0,myKl)];for(let i=1;i<=rivals;i++)PL.push(newBot(i,i));
+function startSolo(){role=null;RU={...OPT};mode='solo';level=1;lives=3;score=0;fx=[];useControls();PL=[P=newPlayer(0,0,myKl)];statRound();next('Level 1',1.2);show(null)}
+function startSoloMid(){role=null;RU={...OPT};mode='mid';SER=[1,1];seenGot=seenKn=0;seenKi='';score=0;fx=[];useControls();PL=[P=newPlayer(0,0,myKl)];for(let i=1;i<=rivals;i++)PL.push(newBot(i,i));
   statRound();next('Zentrumsmodus! Du bist '+TEAM[0].n,2);say(touch()?'MAUER und TURM bauen auf deinem Feld: Fahr weg, dann stehen sie':'Q: Mauer, R: Turm auf deinem Feld bauen. Fahr weg, dann stehen sie',6);show(null)}
 /* Panzerklasse wählen, gilt ab der nächsten Partie */
 const klBoxes=[...document.querySelectorAll('.kl')];
@@ -1706,7 +1749,7 @@ const STEPS=[
   {t:()=>TU.length?'Dein Turm schießt von selbst. Bleibst du daneben stehen, kannst du ihn ausbauen.':how('Türme: R setzt für '+TWC+' Münzen einen Turm auf dein Feld. Fahr weg, dann steht er.','Türme: TURM setzt für '+TWC+' Münzen einen Turm auf dein Feld. Fahr weg, dann steht er.'),mid:1,
     go(){P.coins=TWC+6;tut.foe=0},ok(){if(TU.length&&!tut.foe){tut.foe=1;const t=TU[0],x=cl(t.x+(t.x<cols/2?5:-5),0,cols-1),y=cl(t.y,0,rows-1);tutFoe(0,x,y,{hp:8,mh:8})}return tut.foe&&!E.length}}];
 const tutFoe=(k,x,y,o)=>foe(k,x,y,{cd:1e9,...o});
-function startTut(){role=null;lives=3;score=0;fx=[];note='';noteT=0;tut={n:0};useControls();PL=[P=newPlayer(0,0,myKl)];resize();tutSet(0);show(null)}
+function startTut(){role=null;RU={...RDEF};lives=3;score=0;fx=[];note='';noteT=0;tut={n:0};useControls();PL=[P=newPlayer(0,0,myKl)];resize();tutSet(0);show(null)}
 /* Aufgabe n frisch aufbauen, nach der letzten zurück zu den Seiten */
 function tutSet(n){
   if(n>=STEPS.length){leave();openTut(0,'Geschafft! Jetzt kennst du alles Wichtige. In den Kapiteln kannst du Items, Skills und Gegner nachschlagen.');return}
@@ -1769,17 +1812,17 @@ const PAGES=[
     grid(KL.map((k,i)=>card(picTank({c:TEAM[0].c,d:TEAM[0].d,kl:i,z:k.z}),k.n,k.d)))]],
   ['Gelände',()=>[grid([card(picWall(1),'Fester Block','Unzerstörbar, Kugeln prallen daran ab. Die Farbe hängt von der Umgebung ab'),card(picWall(BRICK),'Ziegel','Nach 3 Treffern kaputt'),card(picWall(STONE),'Stein','Hält 12 Treffer aus'),card(picWall(STEEL),'Stahl','Hält 40 Treffer aus, nur im Zentrumsmodus'),
     card(picGround(BUSH),'Gebüsch','Darin bist du unsichtbar, außer ganz nah oder kurz nach einem Schuss'),card(picGround(EIS),'Eis','Dein Panzer rutscht nach'),card(picGround(WATER),'Wasser','Nicht befahrbar, Kugeln fliegen darüber'),card(picGround(MUD),'Schlamm','Bremst dich und die Gegner'),card(picGround(LAVA),'Lava','Du kannst kurz hindurchfahren, nach knapp einer Sekunde wirst du getroffen'),
-    card(pic(()=>{for(const[c,q]of[['#555',.24],['#2b2b2b',.2],['#ff3030',.08]]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(26,26,q*60,0,7);ctx.fill()}}),'Mine','Zündet nach 7 Sekunden oder bei einem Schuss darauf. Im Zentrum und im Duell liegt sie '+MLIFE+' Sekunden, ist für die anderen unsichtbar und zündet, sobald ein Gegner darüberfährt. Trifft auch dich!')]),
+    card(pic(()=>{for(const[c,q]of[['#555',.24],['#2b2b2b',.2],['#ff3030',.08]]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(26,26,q*60,0,7);ctx.fill()}}),'Mine','Zündet nach 7 Sekunden oder bei einem Schuss darauf. Im Zentrum und im Duell liegt sie '+MLIFE+' Sekunden, ist für die anderen unsichtbar und zündet, sobald ein Gegner darüberfährt. Trifft auch dich, wenn du das nicht in den Einstellungen ausschaltest.')]),
     el2('h2','Umgebungen'),el2('p','In beiden Modi wechselt die Umgebung jede Runde: '+THEMES.map(t=>t.n).join(', ')+'. In der Nacht siehst du nur, was in deinem Licht liegt oder gerade schießt. Auch die Form der Map ist jedes Mal anders, zum Beispiel Räume, eine Burg, Gassen oder ein Fluss mit Brücken.')]],
   ['Arena',()=>[el2('p','Level für Level: Besiege alle Gegner, um weiterzukommen.'),
     grid([card(null,'Leben','Du startest mit 3 Herzen. Jedes geschaffte Level bringt eines dazu, höchstens '+MAXL+'. Wirst du getroffen, verlierst du ein Herz und versuchst das Level nochmal.'),card(null,'Shop','Nach jedem Level kannst du Münzen für Skills ausgeben. Münzen gibt es für Abschüsse, geschaffte Level und vom Boden.'),
       card(null,'Statistik','Nach jeder Runde siehst du Abschüsse, Tode, K/D und mehr, für die letzte Runde und die gesamte Spielzeit. K/D sind deine Abschüsse geteilt durch deine Tode.'),card(null,'Verstärkung','In höheren Levels rücken Gegner nach. Oben steht, wie viele noch übrig sind.'),card(picTank({...TYPES[RAM],k:RAM}),'Bosse','In jedem 5. Level, mit eigenen Angriffen. Wirst du dort getroffen, verlierst du ein Herz, aber der Kampf geht weiter. Mehr dazu unter „Gegner“.'),
-      card(null,'Koop (online)','Bis zu 4 Spieler zusammen, mit gemeinsamen Leben.'),card(null,'Duell (online)','Jeder gegen jeden. Wer zuerst '+WIN+' Runden gewinnt, siegt.')])]],
+      card(null,'Koop (online)','Bis zu 4 Spieler zusammen, mit gemeinsamen Leben.'),card(null,'Duell (online)','Jeder gegen jeden. Wer zuerst '+OPT.win+' Runden gewinnt, siegt.')])]],
   ['Zentrum',()=>[el2('p','Jeder gegen jeden auf einer Map, die jede Runde neu entsteht. Du startest in deinem Gebiet, sammelst Münzen und kämpfst dich zur Mitte vor. Der letzte Panzer gewinnt.'),
     grid([card(null,'Beute und Kopfgeld','Schießt du jemanden ab, bekommst du die Hälfte seiner Münzen. Wer 2 Abschüsse in Folge schafft oder deutlich führt, trägt ein rotes Schild mit Kopfgeld und ist für alle sichtbar.'),
-      card(pic(()=>{ctx.fillStyle='#a8713a';ctx.fillRect(8,8,36,36);ctx.fillStyle='#ffd35c';ctx.fillRect(23,8,6,36);ctx.fillRect(8,23,36,6)}),'Kiste','Landet etwa alle '+KGAP+' Sekunden zwischen den Spielern. Wer zuerst da ist, bekommt '+KGOLD+' Münzen, ein Schild und ein Item.'),
+      card(pic(()=>{ctx.fillStyle='#a8713a';ctx.fillRect(8,8,36,36);ctx.fillStyle='#ffd35c';ctx.fillRect(23,8,6,36);ctx.fillRect(8,23,36,6)}),'Kiste','Landet etwa alle '+KGAP+' Sekunden dort, wo es von allen Startplätzen gleich weit ist. Wer zuerst da ist, bekommt '+KGOLD+' Münzen, ein Schild und ein Item.'),
       card(null,'Serie (online)','1, 3 oder 5 Partien. Punkte: '+PLACE.join(', ')+' je nach Platz, 1 je Abschuss, '+TPTS+' fürs große Geschütz.'),
-      card(null,'Leben','Du hast 3 Leben und verlierst bei jedem Abschuss einen Teil deiner Münzen. Ab Minute '+ZT/60+' hat jeder nur noch ein Leben.'),
+      card(null,'Leben','Du hast '+OPT.lv+' Leben und verlierst bei jedem Abschuss einen Teil deiner Münzen. Ab Minute '+ZT/60+' hat jeder nur noch ein Leben.'),
       card(pic(()=>{ctx.fillStyle='rgba(150,30,5,.45)';ctx.fillRect(0,0,52,52);for(const[c,z]of[['#ff6a14',15],['#ffd746',8]]){ctx.fillStyle=c;ctx.beginPath();flame(26,38,z,.2);ctx.fill()}}),'Feuer','Alle '+RING/60+' Minuten rückt es weiter nach innen. Nach '+(RINGS+1)*RING/60+' Minuten brennt alles.'),
       card(pic(()=>{S=15;ox=oy=26-S/2;drawCave({x:0,y:0,hp:CAVEHP,g:.6})}),'Höhle','Schickt immer neue Gegner. Je größer die Augen, desto näher der nächste. Du kannst sie zerstören.'),
       card(pic(()=>{S=40;ox=oy=6;drawShop({x:.5,y:.5})}),'Shop-Feld','Stell dich darauf und kauf Skills, während das Spiel weiterläuft.'),card(pic(()=>{S=40;ox=oy=6;drawShop({x:.5,y:.5,big:1})}),'Shop in der Mitte','Hier gibt es besonders starke Skills.'),
@@ -1789,6 +1832,16 @@ const PAGES=[
     el2('h2','Türme ausbauen'),el2('p','Stell dich neben deinen Turm, dann erscheint die Auswahl.'),
     grid(TUPS.map(u=>{const c=card(null,u.n,u.d,coins(u.p));c.className='sk turm';return c}))]]];
 let tutP=0;
+/* Einstellungsmenü, erreichbar vom Startbildschirm und aus der Lobby des Gastgebers */
+let setFrom='sMenu';const setBtn=[];
+for(const[l,box]of[[RULES,'setRules'],[VIEWS,'setView']])for(const[k,n,t,o]of[...l].reverse()){const d=el2('div',''),g=el2('div','');g.className='seg';g.setAttribute('role','group');g.setAttribute('aria-label',n);if(k==='joy')d.id='joyRow';
+  for(const[v,x]of o){const b=el2('button',x);b.onclick=()=>{OPT[k]=v;saveSet()};setBtn.push([b,k,v]);g.append(b)}
+  d.append(el2('b',n),el2('span',t),g);$(box).prepend(d)}
+function markSet(){for(const[b,k,v]of setBtn)b.setAttribute('aria-pressed',OPT[k]===v);$('joyRow').hidden=!phone}
+function saveSet(){try{localStorage.setItem('pa-regeln',JSON.stringify(OPT))}catch{}markSet();layout()}
+function openSet(from){setFrom=from;markSet();show('sSet');$('ui').scrollTop=0}
+$('bSet').onclick=()=>openSet('sMenu');$('bRules').onclick=()=>openSet('sHost');$('setBack').onclick=()=>{show(setFrom);lobby()};
+$('setReset').onclick=()=>{OPT={...RDEF};saveSet();setTilt(false);setDbg(false,1)};
 PAGES.forEach(([n],i)=>{const b=el2('button',n);b.setAttribute('role','tab');b.onclick=()=>openTut(i);$('tutTabs').append(b)});
 function openTut(i,text){tutP=i;[...$('tutTabs').children].forEach((b,k)=>b.setAttribute('aria-selected',k===i));
   const l=PAGES[i][1]();if(text){const p=el2('p',text);p.style.color='#8fe388';l.unshift(p)}$('tutPage').replaceChildren(...l);
@@ -2113,7 +2166,7 @@ function draw(){
     if(p.sh){ctx.fillStyle='rgba(60,150,240,.22)';ctx.strokeStyle='#1c7ed6';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(ox+p.x*S,oy+p.y*S,.5*S,0,7);ctx.fill();ctx.stroke()}
     for(let i=0;i<p.sh;i++){ctx.fillStyle='#1c7ed6';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ox+(p.x+(i-(p.sh-1)/2)*.3)*S,oy+(p.y+.55)*S,.11*S,0,7);ctx.fill();ctx.stroke()}ctx.globalAlpha=1}
   for(const t of[...PL,...E])if(t.fz>0&&!t.dead&&!unseen(t)){ctx.fillStyle='rgba(150,225,255,.5)';ctx.strokeStyle='#e8fbff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<6;i++)ctx.lineTo(ox+(t.x+Math.cos(i*1.0472)*.52)*S,oy+(t.y+Math.sin(i*1.0472)*.52)*S);ctx.closePath();ctx.fill();ctx.stroke()}
-  if(state==='play'&&!P.dead&&(aim||(ajoy&&Math.hypot(ajoy.x-ajoy.x0,ajoy.y-ajoy.y0)>8)))aimLine();
+  if(OPT.ziel&&state==='play'&&!P.dead&&(aim||(ajoy&&Math.hypot(ajoy.x-ajoy.x0,ajoy.y-ajoy.y0)>8)))aimLine();
   drawBushes();
   /* Kugeln von Spielern in ihrer Panzerfarbe, die der Computerpanzer schwarz */
   for(const b of B){if(b.off)continue;const x=ox+b.x*S,y=oy+b.y*S,col=PL.includes(b.own)?b.own.c:'';
@@ -2131,7 +2184,7 @@ function draw(){
   else if(mode==='mid'){const n=PL.length+1,left=midT<RING*(RINGS+1)?Math.ceil(RING-midT%RING):0;if(W<480)ctx.font='bold 13px -apple-system,sans-serif';
     PL.forEach((p,i)=>{const x=W*(i+.5)/n-(role?42:24);ctx.globalAlpha=p.lv?1:.4;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(x,HUD/2,8,0,7);ctx.fill();
       if(p===P){ctx.strokeStyle='#ffd35c';ctx.lineWidth=2.5;ctx.stroke()}
-      ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText((p.lv?'♥'.repeat(p.lv):'raus')+(role?' '+p.pt+' P':''),x+13,HUD/2);ctx.globalAlpha=1});
+      ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText((p.lv>3?'♥'+p.lv:p.lv?'♥'.repeat(p.lv):'raus')+(role?' '+p.pt+' P':''),x+13,HUD/2);ctx.globalAlpha=1});
     const x=W*(n-.5)/n;ctx.textAlign='right';ctx.fillStyle='#ffd35c';ctx.fillText(P.coins,x-3,HUD/2);coinAt(x-14-ctx.measureText(P.coins).width,HUD/2,7);
     ctx.fillStyle='#ff8a2a';ctx.beginPath();flame(x+13,HUD/2+6,8,.2);ctx.fill();
     ctx.textAlign='left';ctx.fillStyle=left&&left<=10?'#ff9a4a':'#fff';ctx.fillText(left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'Finale',x+23,HUD/2)}
@@ -2153,7 +2206,7 @@ let last=performance.now();
 function loop(n){const dt=cl((n-last)/1000,0,.05),t=performance.now();NET.fr++;NET.long=Math.max(NET.long,n-last);last=n;update(dt);draw();NET.ms+=performance.now()-t;dbgTick();requestAnimationFrame(loop)}
 $('bDbg').onclick=()=>setDbg(!dbg,1);try{setDbg(!!localStorage.getItem('pa-debug'))}catch{}
 PL=[P=newPlayer(0,0)];setPhone(phone);newLevel();requestAnimationFrame(loop);
-if(/^#[A-Za-z0-9]{5}$/.test(location.hash))$('inCode').value=location.hash.slice(1).toUpperCase();
+if(/^#\d{3}$/.test(location.hash))$('inCode').value=location.hash.slice(1);
 </script>
 </body>
 </html>
