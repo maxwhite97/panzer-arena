@@ -215,7 +215,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script>
 const $=id=>document.getElementById(id);
 /* Bei jeder neuen Version um 1 erhöhen. Online finden sich nur Spieler mit derselben Nummer */
-const VERSION=25;$('ver').textContent='Version '+VERSION;
+const VERSION=27;$('ver').textContent='Version '+VERSION;
 const cv=$('c');let ctx=cv.getContext('2d');
 let W,H,S,ox,oy,cols,rows,walls,P,PL=[],E,B,M=[],level=1,lives=3,state='menu',msg='',msgT=0,score=0,mode='solo',round=0,nextE=1,note='',noteT=0;
 let HUD=34,tut=null;
@@ -227,8 +227,8 @@ const RULES=[['ku','Eigene Kugeln','Wenn sie abprallen und zu dir zurückkommen'
     ['kis','Kisten','Im Zentrumsmodus',[[1,'An'],[0,'Aus']]],
     ['lv','Leben','Im Zentrumsmodus',[[1,'1'],[3,'3'],[5,'5']]],
     ['win','Siege im Duell','So viele Runden muss man gewinnen',[[3,'3'],[5,'5'],[7,'7']]]],
-  VIEWS=[['ziel','Ziellinie','Zeigt, wohin dein Schuss fliegt',[[1,'An'],[0,'Aus']]],['joy','Größe der Joysticks','Nur am Handy',[[0,'Klein'],[1,'Normal'],[2,'Groß']]]],
-  RDEF={ku:1,mi:1,un:1,kis:1,lv:3,win:5,ziel:1,joy:1};
+  VIEWS=[['ton','Soundeffekte','Am PC auch mit der Taste M',[[1,'An'],[0,'Aus']]],['laut','Lautstärke','Der Soundeffekte',[[0,'Leise'],[1,'Normal'],[2,'Laut']]],['ziel','Ziellinie','Zeigt, wohin dein Schuss fliegt',[[1,'An'],[0,'Aus']]],['joy','Größe der Joysticks','Nur am Handy',[[0,'Klein'],[1,'Normal'],[2,'Groß']]]],
+  RDEF={ku:1,mi:1,un:1,kis:1,lv:3,win:5,ton:1,laut:1,ziel:1,joy:1};
 let OPT={...RDEF};try{const o=JSON.parse(localStorage.getItem('pa-regeln')||'{}');for(const[k,,,l]of[...RULES,...VIEWS])if(l.some(([v])=>v===o[k]))OPT[k]=o[k]}catch{}
 let RU={...OPT};
 const packRules=o=>RULES.map(([k])=>o[k]),readRules=a=>{const o={...RDEF};if(Array.isArray(a))RULES.forEach(([k,,,l],i)=>{if(l.some(([v])=>v===a[i]))o[k]=a[i]});return o},
@@ -247,10 +247,10 @@ const TYPES=[{c:'#9a6a3a',d:'#6b4421',sp:0,fr:2.2,m:1,gold:1},{c:'#c23b3b',d:'#8
   {c:'#d9480f',d:'#5c1f06',sp:1.6,fr:2,m:99,gold:0,bo:1,r:.62},{c:'#5f6b7a',d:'#252b34',sp:.8,fr:2,m:99,gold:0,bo:1,r:1},{c:'#7a8b2f',d:'#3b4413',sp:2.5,fr:1.7,m:99,gold:0,bo:1,r:.46},{c:'#8a4fd0',d:'#3d1a70',sp:2.2,fr:1.8,m:99,gold:0,bo:1,r:.46},
   {c:'#a33a3a',d:'#2b2f36',sp:0,fr:2,m:99,gold:0,tu:1,r:.4}],BOSS=5,isBoss=t=>t.k===BOSS||!!(t.bo||t.tu);
 /* Panzerklassen: sp Tempo, mag Kugeln, sh Startschilde, dm Schaden an Blöcken, mi Minen, eig = eigene Minen harmlos, r Größe, z Maßstab */
-const KL=[{n:'Allrounder',d:'Ausgewogen, ohne Schwächen',sp:1,mag:0,sh:0,dm:1,mi:0,r:.36,z:1},
+const KL=[{n:'Allrounder',d:'Ausgewogen, 1 Mine mehr',sp:1,mag:0,sh:0,dm:1,mi:1,r:.36,z:1},
   {n:'Flitzer',d:'25 % schneller und kleiner, aber 1 Kugel weniger und schwach gegen Blöcke',sp:1.25,mag:-1,sh:0,dm:.7,mi:0,r:.31,z:.88},
-  {n:'Koloss',d:'1 Schild beim Start, bricht Blöcke schneller, aber 20 % langsamer',sp:.8,mag:0,sh:1,dm:1.5,mi:0,r:.38,z:1.1},
-  {n:'Sprenger',d:'Minen größer und für dich harmlos, aber 1 Kugel weniger',sp:1,mag:-1,sh:0,dm:1,mi:0,eig:1,r:.36,z:1}],
+  {n:'Koloss',d:'1 Schild beim Start, bricht Blöcke schneller, aber 30 % langsamer',sp:.7,mag:0,sh:1,dm:1.5,mi:0,r:.38,z:1.1},
+  {n:'Sprenger',d:'Minen größer und für dich harmlos',sp:1,mag:0,sh:0,dm:1,mi:0,eig:1,r:.36,z:1}],
   kl=p=>KL[p&&p.kl||0];
 let myKl=0;
 /* Umgebungen: f Bodenfarben, t = [Gelände, Anteil der freien Felder] */
@@ -316,13 +316,14 @@ const UPS=[
   {id:'stein',z:'bau',n:'Stabile Mauern',d:'deine Mauern halten 40 statt 12 Treffer aus (Stahl), auf Stufe 2 sogar 80',k:'40 Treffer, Stufe 2: 80',t:'halten mehr aus',p:[6,12],mid:1},
   /* nur im mittleren Shop des Modus Zentrum */
   {id:'doppel',z:'mitte',n:'Doppelrohr',d:'2 Kugeln pro Schuss',k:'2 Kugeln pro Schuss',t:'2 Kugeln pro Schuss',p:[8],mid:1},{id:'schnell',z:'mitte',n:'Schnellfeuer',d:'schneller schießen, 2 Kugeln mehr',k:'schneller schießen, +2 Kugeln',t:'schneller schießen',p:[8,14],mid:1},
-  {id:'fest',z:'mitte',n:'Festung',d:'sofort 2 Schilde',k:'sofort 2 Schilde',t:'sofort 2 Schilde',p:[6,6,8],mid:1},{id:'leben',z:'mitte',n:'Extraleben',d:'1 Leben mehr, nur in den ersten 8 Minuten',k:'+1 Leben, nur in den ersten 8 Minuten',t:'nur bis Minute 8',p:[14,20],mid:1}],SHOPT=40;
+  {id:'fest',z:'mitte',n:'Festung',d:'sofort 2 Schilde, höchstens 4 gleichzeitig',k:'sofort 2 Schilde',t:'sofort 2 Schilde',p:[6,6,8],mid:1},{id:'leben',z:'mitte',n:'Extraleben',d:'1 Leben mehr, nur in den ersten 8 Minuten',k:'+1 Leben, nur in den ersten 8 Minuten',t:'nur bis Minute 8',p:[14,20],mid:1}],SHOPT=40;
 const UP=Object.fromEntries(UPS.map((u,k)=>[u.id,k])),sk=(o,id)=>o&&o.up?o.up[UP[id]]:0;
-/* Kosten der nächsten Stufe, fehlende Voraussetzung, kaufbar? */
-const cost=(p,k)=>UPS[k].p[p.up[k]],locked=(p,k)=>{const q=UPS[k].q;return q&&sk(p,q[0])<q[1]},inMode=k=>mode==='mid'?!UPS[k].ar:!UPS[k].mid,
-  canBuy=(p,k)=>!!UPS[k]&&inMode(k)&&cost(p,k)!==undefined&&!locked(p,k)&&p.coins>=cost(p,k)&&!(UPS[k].id==='leben'&&midT>=ZT);
+/* Kosten der nächsten Stufe, fehlende Voraussetzung, kaufbar? Im Zentrum macht jede gekaufte Stufe alle weiteren um AUF teurer */
+let AUF=.1;const TOPSH=4,owned=p=>p.up.reduce((a,v)=>a+v,0),
+  cost=(p,k)=>{const c=UPS[k].p[p.up[k]];return c===undefined||mode!=='mid'?c:Math.round(c*(1+AUF*owned(p)))},locked=(p,k)=>{const q=UPS[k].q;return q&&sk(p,q[0])<q[1]},inMode=k=>mode==='mid'?!UPS[k].ar:!UPS[k].mid,
+  canBuy=(p,k)=>!!UPS[k]&&inMode(k)&&cost(p,k)!==undefined&&!locked(p,k)&&p.coins>=cost(p,k)&&!(UPS[k].id==='leben'&&midT>=ZT)&&!(UPS[k].id==='fest'&&p.sh>=TOPSH);
 function pay(p,k){const id=UPS[k].id;p.coins-=cost(p,k);p.up[k]++;
-  if(id==='panzer')p.sh++;if(id==='fest')p.sh=Math.min(6,p.sh+2);if(id==='leben')p.lv++;if(id==='maurer')p.br+=MSTOCK}
+  if(id==='panzer')p.sh=Math.max(p.sh,Math.min(TOPSH,p.sh+1));if(id==='fest')p.sh=Math.max(p.sh,Math.min(TOPSH,p.sh+2));if(id==='leben')p.lv++;if(id==='maurer')p.br+=MSTOCK}
 /* Münzen gutschreiben, Münzmeister sammelt Bruchteile */
 function gain(p,v){p.part+=v*.25*sk(p,'muenz');const e=Math.floor(p.part+1e-9);p.part-=e;p.coins+=v+e;zaehl(p,6,v+e)}
 /* Statistik je Spieler-Nummer: [diese Runde, gesamt]. Gesamt läuft weiter, bis man ins Menü geht */
@@ -843,7 +844,7 @@ function renderBar(){
   /* Geschütz-Tafel erst, wenn man kurz stehen bleibt, nicht beim Vorbeifahren */
   if(!near)nearT=now;const t=near&&now-nearT>350?near:null;
   if(!s&&!t){if(!el.hidden){el.hidden=true;barKey=''}return}
-  const top=P.y<rows/2,key=[P.coins,P.up,s?s.big:[t.x,t.y,t.up,t.art,Math.ceil(t.hp)],top,ox,oy,S,W,H,midT<ZT].join();if(key===barKey)return;barKey=key;
+  const top=P.y<rows/2,key=[P.coins,P.up,P.sh>=TOPSH,s?s.big:[t.x,t.y,t.up,t.art,Math.ceil(t.hp)],top,ox,oy,S,W,H,midT<ZT].join();if(key===barKey)return;barKey=key;
   const w=touch()||cols*S<900?W-8:cols*S,tc=$('towCards');$('barCards').hidden=!s;tc.hidden=!t;
   if(s)fillDeck('bar',k=>offered(s,k),false,w);
   else{tc.classList.toggle('flat',flat(w));tc.classList.toggle('narrow',w<620&&H>=480);
@@ -1629,7 +1630,7 @@ function fromHost(d){
   /* eigene Kugeln laufen in derselben Zeit wie der eigene Panzer; noch nicht bestätigte Schüsse (gh) bleiben */
   const alt=B;B=[...d.b.map(([x,y,vx,vy,big,ci,left,tw])=>{const b={x,y,vx,vy,big,b:0,max:num(left,0,99),tw,own:PL.find(p=>p.ci===ci)||null};if(live&&b.own===P)glide(b,lead);
       let n=null,m=.8;for(const o of alt)if(!o.off&&o.own===b.own&&Math.abs(o.vx-vx)+Math.abs(o.vy-vy)<.02){const e=Math.hypot(o.x-b.x,o.y-b.y);if(e<m){m=e;n=o}}
-      if(n&&!b.off){const nx=n.x+(b.x-n.x)*.25,ny=n.y+(b.y-n.y)*.25;if(!wallAt(Math.floor(nx),Math.floor(ny))){b.x=nx;b.y=ny}}return b}),
+      if(n)b.sd=n.sd;if(n&&!b.off){const nx=n.x+(b.x-n.x)*.25,ny=n.y+(b.y-n.y)*.25;if(!wallAt(Math.floor(nx),Math.floor(ny))){b.x=nx;b.y=ny}}return b}),
     ...live?B.filter(b=>b.gh>num(me[27],0,1e9)&&b.age<1):[]];
   M=d.m.map(([x,y,t,o])=>({x,y,t,own:PL.find(p=>p.id===o)||null}));
   fx=d.f.map(([x,y,t,m,r])=>({x,y,t,m,r}));
@@ -1802,7 +1803,7 @@ const PAGES=[
         [['Fahren','W A S D oder Pfeiltasten'],['Zielen und schießen','Maus bewegen und klicken, gedrückt halten für Dauerfeuer'],['Mine','Leertaste'],['Mauer und Turm','Q und R, nur im Zentrumsmodus']]).map(([a,t])=>card(null,a,t)))]}],
   ['Items',()=>[el2('p','Items liegen auf der Map und verschwinden nach einer Weile. Fahr einfach darüber. Farbige Ringe um deinen Panzer zeigen, wie lange sie noch wirken.'),
     grid([card(picItem(COIN),'Münze','Zum Einkaufen im Shop'),...INAME.map((n,k)=>card(picItem(k),n,ITXT[k]))])]],
-  ['Skills',()=>[el2('p','Skills kaufst du mit Münzen im Shop, sie bleiben bis zum Ende der Partie. Viele haben mehrere Stufen, die Zahlen sind die Preise der Stufen.'),
+  ['Skills',()=>[el2('p','Skills kaufst du mit Münzen im Shop, sie bleiben bis zum Ende der Partie. Viele haben mehrere Stufen, die Zahlen sind die Preise der Stufen. Im Zentrumsmodus macht jeder Kauf alle weiteren Skills teurer: Überleg dir also, was du wirklich brauchst.'),
     ...Object.keys(BRANCH).flatMap(z=>[el2('h2',z==='mitte'?'Shop in der Mitte (Zentrumsmodus)':BRANCH[z]),grid(UPS.filter(u=>u.z===z).map(u=>{
       const c=card(null,u.n,u.d,coins(u.p)+(u.q?' · erst '+UPS[UP[u.q[0]]].n+(u.q[1]>1?' '+u.q[1]:''):'')+(u.ar?' · nur Arenamodus':u.mid&&z!=='mitte'?' · nur Zentrum':''));c.className='sk '+z;return c}))])]],
   ['Gegner',()=>[el2('p','Im Arenamodus kommen nach und nach neue Gegner dazu. Ab Level 10 werden sie schnell stärker, und sie greifen dich gezielt an: Bleib in Bewegung!'),
@@ -2202,8 +2203,54 @@ function draw(){
   if(arena()&&!tut)bossBars();
   if(noteT>0)bar(note,HUD+(P.dead&&arena()&&E.some(e=>e.bo&&!e.pa)?74:50),32,'bold 15px -apple-system,sans-serif');
 }
+/* Soundeffekte: alle im Browser erzeugt, ohne Dateien. SFX(Name, Lautstärke, Ort, Tonhöhe) spielt einen Ton */
+const SFX=(()=>{let ac=null,out,nb;const last={},
+  put=(n,v,d,w,x)=>{const t=ac.currentTime+w,g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(g);
+    if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=x;g.connect(p);p.connect(out)}else g.connect(out);return t},
+  tone=(type,a,b,d,v,w=0)=>(k,x,q)=>{const o=ac.createOscillator();o.type=type;const t=put(o,v*k,d,w,x);o.frequency.setValueAtTime(a*q,t);o.frequency.exponentialRampToValueAtTime(b*q,t+d);o.start(t);o.stop(t+d+.02)},
+  noise=(a,b,d,v,w=0)=>(k,x,q)=>{const o=ac.createBufferSource(),f=ac.createBiquadFilter();o.buffer=nb;f.type='lowpass';o.connect(f);const t=put(f,v*k,d,w,x);f.frequency.setValueAtTime(a*q,t);f.frequency.exponentialRampToValueAtTime(b*q,t+d);o.start(t,Math.random());o.stop(t+d+.02)},
+  tune=(type,v,d,...l)=>l.map((f,i)=>tone(type,f,f,d*1.6,v,i*d)),
+  /* je Ton: kleinster Abstand in ms, dann die Bausteine */
+  L={shot:[45,tone('square',420,130,.09,.09),noise(2600,500,.07,.2)],rocket:[70,noise(1500,200,.28,.3),tone('sawtooth',170,60,.2,.08)],laser:[200,tone('sawtooth',1300,260,.4,.12)],
+    hit:[50,noise(3200,900,.05,.14)],crack:[70,noise(1000,150,.17,.3)],boom:[60,noise(1500,60,.5,.6),tone('sine',120,36,.4,.5)],big:[90,noise(1000,40,.9,.8),tone('sine',90,28,.8,.65)],
+    ice:[90,tone('triangle',2100,900,.3,.12),noise(6000,2500,.25,.1)],shield:[90,tone('triangle',900,560,.2,.22),tone('triangle',1350,840,.16,.12)],dead:[300,tone('sawtooth',330,70,.55,.16)],
+    coin:[70,...tune('sine',.16,.06,988,1319)],item:[150,...tune('triangle',.2,.07,523,659,784)],buy:[120,...tune('triangle',.18,.06,659,988,1319)],mine:[100,tone('sine',320,180,.09,.25),noise(1800,800,.03,.12)],
+    build:[100,noise(600,150,.1,.35),tone('sine',150,90,.1,.25)],crate:[500,...tune('sawtooth',.09,.14,392,392,587)],start:[300,...tune('triangle',.2,.1,392,523,659)],
+    win:[500,...tune('triangle',.24,.13,523,659,784,1047)],lose:[500,...tune('triangle',.22,.17,440,349,262,196)],click:[40,tone('sine',720,520,.05,.12)]};
+  const play=(n,v=1,x=0,q=1)=>{if(!OPT.ton||!ac||ac.state!=='running')return;const now=performance.now();if(now-(last[n]||-1e4)<L[n][0])return;last[n]=now;
+    out.gain.value=[.3,.65,1.2][OPT.laut];for(const f of L[n].slice(1))f(v,cl(x,-1,1),q);if(SFX.log)SFX.log.push(n)};
+  /* Browser erlauben Töne erst nach einem Klick oder Tastendruck */
+  play.wake=()=>{if(!OPT.ton)return;try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const c=ac.createDynamicsCompressor();out=ac.createGain();out.connect(c);c.connect(ac.destination);
+      nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    if(ac.state!=='running')ac.resume().catch(()=>{})}catch{ac=null}};
+  play.state=()=>ac?ac.state:'aus';
+  return play})();
+for(const n of['pointerdown','pointerup','touchend','keydown','click'])addEventListener(n,SFX.wake,true);
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))SFX('click')});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()!=='m'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target===$('inCode'))return;OPT.ton=OPT.ton?0:1;saveSet();SFX.wake();if(state==='play')say(OPT.ton?'Ton an':'Ton aus',1.2)});
+/* Was gerade passiert ist, wird aus dem Spielstand abgelesen: So klingt es beim Gastgeber, beim Gast und allein gleich */
+const heard=new Map();let ear=null;
+function listen(){
+  const now=performance.now(),side=x=>(x/cols-.5)*1.2,sum=a=>a.reduce((x,y)=>x+y,0),mines=M.filter(m=>m.own===P).length,pend=PEND.filter(o=>o.own===P).length,
+    e={state,round,p:P,coins:P.coins,got:P.got,up:sum(P.up),dead:!!P.dead,mines,pend,ki:KI&&KI.who===-1?KI.n:0,las:P.pw[4]>0},o=ear;ear=e;
+  if(state==='menu'){heard.clear();return}
+  if(o&&o.state!==state){if(state==='between')SFX('start');else if(state==='shop')SFX('win',.7);
+    else if(state==='over')SFX((mode==='mid'?P.lv>0:mode==='duel'&&P.wins>=Math.max(...PL.map(p=>p.wins)))?'win':'lose')}
+  const quiet=!o||o.round!==round||o.p!==P;
+  for(const b of B){if(b.sd)continue;b.sd=1;if(quiet||b.sp)continue;const mine=b.own===P;
+    /* beim Gast: eigene Schüsse sind schon beim Abfeuern zu hören, bei anderen zählt nur, was gerade aus einem Rohr kommt */
+    if(role==='guest'&&(mine&&!b.tw?!b.gh:![...PL,...E].some(t=>Math.hypot(t.x-b.x,t.y-b.y)<1.4)&&!TU.some(t=>Math.hypot(t.x+.5-b.x,t.y+.5-b.y)<1.4)))continue;
+    SFX(b.big===2?'rocket':'shot',mine&&!b.tw?1:.45,side(b.x),PL.includes(b.own)?mine?1:1.15:.75)}
+  for(const f of fx){const k=Math.round(f.x*2)+','+Math.round(f.y*2)+','+f.m,h=heard.get(k),neu=!h||now-h[1]>150||f.t>h[0]+.08;heard.set(k,[f.t,now]);if(!neu||quiet)continue;
+    const q=f.r||0,m=f.m,x=side(f.x);
+    if(m===.5&&!q||m===.5&&q===1.2)SFX('boom',.9,x);else if(m===.5&&q>3||m===.3&&q===1.6)SFX('ice',1,x);else if(m>=.6&&q>=1.45)SFX('big',.9,x);
+    else if(m===.4&&q>=1||m===.3&&q===.8)SFX('boom',.5,x,1.4);else if(m===.3&&q===.7)SFX('crack',.9,x);else if(m===.3&&q===.5)SFX('shield',1,x);else if(m<.31&&m>.1&&q<=.4)SFX('hit',.7,x)}
+  if(heard.size>400)for(const[k,h]of heard)if(now-h[1]>1000)heard.delete(k);
+  if(quiet)return;
+  if(e.got>o.got)SFX('item');else if(e.up>o.up){SFX('buy');if(mode==='mid'&&e.up===1)say('Jeder Kauf macht alle weiteren Skills teurer',3)}else if(e.coins>o.coins&&state==='play')SFX('coin');
+  if(e.dead&&!o.dead)SFX('dead');if(mines>o.mines)SFX('mine');if(pend>o.pend)SFX('build');if(e.ki&&e.ki!==o.ki)SFX('crate');if(e.las&&!o.las)SFX('laser')}
 let last=performance.now();
-function loop(n){const dt=cl((n-last)/1000,0,.05),t=performance.now();NET.fr++;NET.long=Math.max(NET.long,n-last);last=n;update(dt);draw();NET.ms+=performance.now()-t;dbgTick();requestAnimationFrame(loop)}
+function loop(n){const dt=cl((n-last)/1000,0,.05),t=performance.now();NET.fr++;NET.long=Math.max(NET.long,n-last);last=n;update(dt);listen();draw();NET.ms+=performance.now()-t;dbgTick();requestAnimationFrame(loop)}
 $('bDbg').onclick=()=>setDbg(!dbg,1);try{setDbg(!!localStorage.getItem('pa-debug'))}catch{}
 PL=[P=newPlayer(0,0)];setPhone(phone);newLevel();requestAnimationFrame(loop);
 if(/^#\d{3}$/.test(location.hash))$('inCode').value=location.hash.slice(1);
