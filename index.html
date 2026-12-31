@@ -196,7 +196,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;touch-action
 <script>
 const $=id=>document.getElementById(id);
 /* Bei jeder neuen Version um 1 erhöhen. Online finden sich nur Spieler mit derselben Nummer */
-const VERSION=22;$('ver').textContent='Version '+VERSION;
+const VERSION=23;$('ver').textContent='Version '+VERSION;
 const cv=$('c');let ctx=cv.getContext('2d');
 let W,H,S,ox,oy,cols,rows,walls,P,PL=[],E,B,M=[],level=1,lives=3,state='menu',msg='',msgT=0,score=0,mode='solo',round=0,nextE=1,note='',noteT=0;
 let HUD=34,tut=null;
@@ -1190,11 +1190,21 @@ function pull(p){const w=p.pw;
   for(const o of w[2]?[-.22,0,.22]:[0])for(const d of sk(p,'doppel')?[-.12,.12]:[0])fire(p,p,7,o,bounces(p),d);p.cd=(w[0]?.09:.18)*[1,.6,.45][sk(p,'schnell')]*.88**sk(p,'lader');
   const zw=sk(p,'zwilling');if(zw&&(p.sn=(p.sn||0)+1)%(4-zw)===0){B[B.length-1].x+=Math.sin(p.t)*.12;B[B.length-1].y-=Math.cos(p.t)*.12;fire(p,p,7,0,bounces(p),.12);B[B.length-1].tw=1}
   return true}
+/* Gastgeber: Der Gast meldet, wie lange er welche Richtung gefahren ist (qu). Genau das wird nachgefahren, mit einem kleinen
+   Vorrat (qz) gegen schwankende Leitungen. So kommen beide an derselben Stelle heraus. */
+const rest=p=>p.qu.reduce((a,s)=>a+s.d,0);
+function follow(p,dt){
+  const q=p.qu,Q=rest(p);p.qz=Math.max(.02,(p.qz||.03)-dt*.004);
+  if(!p.go){if(Q<p.qz)return;p.go=1}
+  let v=dt*(Q>.4?4:cl(1+(Q-p.qz-.02)*3,.9,2));
+  while(q.length&&v>1e-6){const s=q[0];
+    if(!s.on){s.on=1;const i=p.inp;i.mx=s.mx;i.my=s.my;i.fol=s.fol;i.t=s.t;if(s.f){i.fire=true;p.fq=s.f}if(s.b&1)i.wall=true;if(s.b&2)i.tower=true;if(s.b&4)i.mine=true}
+    const d=Math.min(s.d,v,.04);if(d>0)walk(p,p.inp,d);s.d-=d;v-=d;if(s.d<1e-6)q.shift()}
+  if(v>1e-6){p.go=0;p.qz=Math.min(.15,p.qz+.015)}
+}
 function drive(p,dt){
   const i=p.inp,x0=p.x,y0=p.y;zaehl(p,9,dt);
-  /* nd = zuletzt benutzte Eingabe des Gastes, nt = wie lange sie schon wirkt */
-  if(p.nq!==p.nd){p.nd=p.nq;p.nt=0}p.nt=(p.nt||0)+dt;
-  walk(p,i,dt);
+  if(p.qu)follow(p,dt);else walk(p,i,dt);
   zaehl(p,8,Math.hypot(p.x-x0,p.y-y0));
   p.vis=Math.max(0,p.vis-dt);
   if(mode!=='mid'){if(terAt(p.x,p.y)===LAVA){p.zt+=dt;if(p.zt>=.9){p.zt=0;hurt(p)}}else p.zt=0}
@@ -1205,7 +1215,7 @@ function drive(p,dt){
   if(sk(p,'repar')&&!p.sh){p.rg+=dt;if(p.rg>=[25,25,15][sk(p,'repar')]){p.rg=0;p.sh=1}}else p.rg=0;
   const w=p.pw;for(const k of [0,1,2,4,5,6,7])w[k]=Math.max(0,w[k]-dt);
   /* Schuss eines Gastes kurz aufheben, wenn das Nachladen gleich fertig ist */
-  if(i.fire&&!(role==='host'&&p.nq&&p.cd>0&&p.cd<.12)){i.fire=false;p.fk=p.fq;const n0=B.length;
+  if(i.fire&&!(role==='host'&&p.qu&&p.cd>0&&p.cd<.12)){i.fire=false;p.fk=p.fq;const n0=B.length;
     if(w[3]){w[3]=0;w[4]=LASER+sk(p,'profi')}
     else pull(p);
     for(const b of B.slice(n0))b.sc=1;zaehl(p,2,B.length-n0)}
@@ -1215,7 +1225,7 @@ function drive(p,dt){
   if(i.tower){i.tower=false;if(mode==='mid')buildTower(p)}
 }
 function update(dt){
-  if(noteT>0)noteT-=dt;
+  simT+=dt;if(noteT>0)noteT-=dt;
   if(gyro&&!tiltSeen&&performance.now()>tiltCheck){gyro=false;tiltCheck=Infinity;layout();say('Kein Bewegungssensor · Joysticks aktiv')}
   if(state==='between'&&gyro){n0.b=tilt.b;n0.g=tilt.g}
   if(role==='guest'){guestUpdate(dt);return}
@@ -1372,7 +1382,7 @@ addEventListener('keydown',e=>{if(e.key==='F3'){e.preventDefault();if(!e.repeat)
 /* Online: Der Gastgeber rechnet das Spiel, die anderen schicken Eingaben und bekommen den Spielstand. */
 const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PRE='panzer-arena-v'+VERSION+'-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',TIMEOUT=12000;
 let role=null,peer=null,conns=new Map(),hostConn=null,myId=0,nextId=1,code='',pick='coop',lastHost=0,fireN=0,mineN=0,sess=0;
-const num=(v,a,b)=>{v=Number(v);return Number.isFinite(v)?cl(v,a,b):0},r3=v=>Math.round(v*1000)/1000;
+const num=(v,a,b)=>{v=Number(v);return Number.isFinite(v)?cl(v,a,b):0},r3=v=>Math.round(v*1000)/1000,r4=v=>Math.round(v*1e4)/1e4;
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=PEERJS;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
 /* Direkte Verbindung über WebRTC. Die Umleitungs-Server von PeerJS gibt es nicht mehr, deshalb nur STUN; scheitert der direkte Weg, übernimmt die Umleitung unten. */
 const ICE={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]}};
@@ -1465,9 +1475,10 @@ function fromGuest(id,d){
   if(d.k==='p'){c.last=performance.now();c.pg=num(d.g,0,9999);if(c.conn.open)c.conn.send({k:'q',t:num(d.t,0,1e12)});return}
   if(d.k!=='i')return;c.last=performance.now();c.kl=Math.round(num(d.kl,0,KL.length-1));c.dv=d.dv?1:0;
   const p=PL.find(p=>p.id===id);if(!p)return;
-  const f=num(d.f,0,1e9),m=num(d.m,0,1e9),on=state==='play';
-  Object.assign(p.inp,{mx:num(d.x,-1,1),my:num(d.y,-1,1),t:d.t==null?null:num(d.t,-7,7),fol:!!d.o});
-  p.nq=num(d.n,0,1e9);if(on&&f>c.f){p.inp.fire=true;p.fq=f}if(on&&m>c.m)p.inp.mine=true;if(on&&d.w&1)p.inp.wall=true;if(on&&d.w&2)p.inp.tower=true;c.f=f;c.m=m;
+  p.qu=p.qu||[];p.ge=num(d.e,0,1e9);
+  if(state!=='play'||p.dead){p.qu=[];p.go=0}
+  else if(Array.isArray(d.s))for(const s of d.s.slice(0,90))if(Array.isArray(s)&&p.qu.length<400)
+    p.qu.push({mx:num(s[0],-1,1),my:num(s[1],-1,1),fol:!!s[2],d:num(s[3],0,.7),f:num(s[4],0,1e9),b:num(s[5],0,7),t:s[6]==null?null:num(s[6],-7,7)});
   const q=num(d.q,0,1e9);if(q>c.q){c.q=q;(state==='shop'?purchase:buyAt)(p,Math.round(num(d.qk,0,UPS.length+TUPS.length-1)))}
   if(state==='shop'&&d.u===-1&&d.ur===round)purchase(p,-1);
 }
@@ -1502,8 +1513,8 @@ function startOnline(){
 }
 function snapshot(){
   if(state==='menu')return{k:'l',n:conns.size+1,mo:pick};
-  return{k:'s',rd:round,w:cols,h:rows,g:walls.map(r=>String.fromCharCode(...r.map(v=>v+48))).join(''),cv:mode==='mid'?CAVES.map(c=>[c.x,c.y,r3(c.hp),r3(c.g||0)]):[],st:state,ms:msg,lv:level,li:lives,sc:score,mo:mode,
-    p:PL.map(p=>[p.id,p.ci,r3(p.x),r3(p.y),r3(p.a),r3(p.t),p.dead?1:0,p.wins,p.pw.map(r3),p.coins,p.up,p.sh,r3(p.inv),p.done,p.lv,r3(p.rt),r3(p.zt),r3(p.br),r3(p.fz),p.got,p.gk,p.kl,p.vis>0?1:0,r3(p.vx),r3(p.vy),p.nd||0,r3(p.nt||0),p.fk||0,p.pt,p.pr,p.bt,p.kn,p.kv]),
+  return{k:'s',ht:r4(simT),rd:round,w:cols,h:rows,g:walls.map(r=>String.fromCharCode(...r.map(v=>v+48))).join(''),cv:mode==='mid'?CAVES.map(c=>[c.x,c.y,r3(c.hp),r3(c.g||0)]):[],st:state,ms:msg,lv:level,li:lives,sc:score,mo:mode,
+    p:PL.map(p=>[p.id,p.ci,r3(p.x),r3(p.y),r3(p.a),r3(p.t),p.dead?1:0,p.wins,p.pw.map(r3),p.coins,p.up,p.sh,r3(p.inv),p.done,p.lv,r3(p.rt),r3(p.zt),r3(p.br),r3(p.fz),p.got,p.gk,p.kl,p.vis>0?1:0,r3(p.vx),r3(p.vy),p.qu?r4(p.ge-rest(p)):-1,0,p.fk||0,p.pt,p.pr,p.bt,p.kn,p.kv]),
     th:theme,te:String.fromCharCode(...[...TER].map(v=>v+48)),tw:TU.map(t=>[t.x,t.y,t.own?t.own.id:-1,r3(t.hp),r3(t.t),t.big,r3(t.cap),t.up,t.art,r3(t.dn||0)]),pd:PEND.map(o=>[o.x,o.y,o.own.id,o.tw?0:o.v]),
     sT:r3(shopT),mt:r3(midT),zs:state==='shop'||state==='over'?[...STAT].map(([i,s])=>[i,...s.map(v=>v.map(Math.round))]):0,sh:SHOP,
     i:I.map(i=>[r3(i.x),r3(i.y),i.k,i.t>20?99:r3(i.t),i.v||0]),
@@ -1516,7 +1527,7 @@ async function joinGame(){
   const c=$('inCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(c.length!==5){$('err').textContent='Der Code hat 5 Zeichen.';return}
   $('inCode').blur();
-  const my=++sess;role='guest';lastHost=0;fireN=mineN=buyN=0;sent=[];hist=[];NET.ping=[];shopRound=-1;choice=null;useControls();
+  const my=++sess;role='guest';lastHost=0;fireN=mineN=buyN=0;segs=[];hist=[];NET.ping=[];shopRound=-1;choice=null;useControls();
   $('waitT').textContent='Verbinde …';$('waitS').textContent='Code '+c;show('sWait');
   try{await loadPeer()}catch{if(my===sess)leave('Online-Dienst nicht erreichbar. Bist du im Internet?');return}
   if(my!==sess)return;
@@ -1547,11 +1558,13 @@ function fromHost(d){
   if(w!==cols||h!==rows){cols=w;rows=h;layout()}
   if(Array.isArray(d.sh))SHOP=d.sh.slice(0,12).map(o=>[num(o[0],0,60),num(o[1],0,60),o[2]?1:0]);
   round=d.rd;state=d.st;shopT=num(d.sT,0,99);msg=String(d.ms);level=d.lv;lives=num(d.li,0,9);score=d.sc;if(mode!==d.mo){mode=d.mo;layout()}
+  /* hoff = Uhr des Gastgebers gegen meine, hdev = wie stark die Leitung schwankt */
+  const ht=num(d.ht,0,1e9);{const v=ht-jetzt/1000,e=Math.abs(v-hoff);if(e>.5){hoff=v;hdev=.01}else{hoff+=(v-hoff)*.05;hdev+=(e-hdev)*.05}}
   /* ich = mein Panzer läuft in der Vorhersage weiter und wird nur sanft berichtigt */
   const ich=!fresh&&was==='play'&&state==='play'&&P.id===myId&&!P.dead?P:null;
   const sync=(old,id,x,y,a,t,base)=>{const o=old.find(o=>o.id===id);
-    if(!o||fresh||o!==ich&&Math.hypot(o.x-x,o.y-y)>1.5)return{...base,id,x,y,a,t,g:[x,y,a,t]};
-    o.g=[x,y,a,t];return Object.assign(o,base)};
+    if(!o||fresh||o!==ich&&Math.hypot(o.x-x,o.y-y)>1.5)return{...base,id,x,y,a,t,tr:[[ht,x,y,a,t]]};
+    o.tr.push([ht,x,y,a,t]);if(o.tr.length>16)o.tr.shift();return Object.assign(o,base)};
   PL=d.p.map(([id,ci,x,y,a,t,dead,wins,pw,coins,up,sh,inv,done,lv,rt,zt,br,fz,got,gk,k,vis,,,,,,pt,pr,bt,kn,kv])=>{ci=num(ci,0,3);k=Math.round(num(k,0,KL.length-1));return sync(PL,id,x,y,a,t,{ci,dead,wins,pw:pw.map(v=>num(v,0,99)),coins:num(coins,0,1e6),up:UPS.map((u,k)=>num(up[k],0,u.p.length)),sh:num(sh,0,9),inv:num(inv,0,9),done,lv:num(lv,0,5),rt:num(rt,0,9),zt:num(zt,0,9),br:num(br,0,99),fz:num(fz,0,9),got:num(got,0,1e6),gk:Math.round(num(gk,0,ITEMS.length-1)),kl:k,r:KL[k].r,z:KL[k].z,vis:vis?1:0,pt:num(pt,0,999),pr:num(pr,0,999),bt:num(bt,0,99),kn:num(kn,0,999),kv:num(kv,0,1e6),c:TEAM[ci].c,d:TEAM[ci].d})});
   P=PL.find(p=>p.id===myId)||PL[0];pickNote();
   SER=Array.isArray(d.se)?d.se.slice(0,2).map(v=>num(v,1,9)):[1,1];KI=Array.isArray(d.ki)?{x:num(d.ki[0],0,60),y:num(d.ki[1],0,60),t:num(d.ki[2],0,99),who:num(d.ki[3],-2,1e6),n:num(d.ki[4],0,99)}:null;if(fresh)seenKi='';midNotes();
@@ -1571,28 +1584,30 @@ function fromHost(d){
   const me=d.p.find(q=>q[0]===myId),live=ich===P&&!P.dead;
   if(live)reconcile(me);else{hist=[];P.vx=P.vy=0;P.cd=0;if(me&&!P.dead){P.x=me[2];P.y=me[3]}}
   /* eigene Kugeln laufen in derselben Zeit wie der eigene Panzer; noch nicht bestätigte Schüsse (gh) bleiben */
-  B=[...d.b.map(([x,y,vx,vy,big,ci,left,tw])=>{const b={x,y,vx,vy,big,b:0,max:num(left,0,99),tw,own:PL.find(p=>p.ci===ci)||null};if(live&&b.own===P)glide(b,lead);return b}),
+  const alt=B;B=[...d.b.map(([x,y,vx,vy,big,ci,left,tw])=>{const b={x,y,vx,vy,big,b:0,max:num(left,0,99),tw,own:PL.find(p=>p.ci===ci)||null};if(live&&b.own===P)glide(b,lead);
+      let n=null,m=.8;for(const o of alt)if(!o.off&&o.own===b.own&&Math.abs(o.vx-vx)+Math.abs(o.vy-vy)<.02){const e=Math.hypot(o.x-b.x,o.y-b.y);if(e<m){m=e;n=o}}
+      if(n&&!b.off){const nx=n.x+(b.x-n.x)*.25,ny=n.y+(b.y-n.y)*.25;if(!wallAt(Math.floor(nx),Math.floor(ny))){b.x=nx;b.y=ny}}return b}),
     ...live?B.filter(b=>b.gh>num(me[27],0,1e9)&&b.age<1):[]];
   M=d.m.map(([x,y,t,o])=>({x,y,t,own:PL.find(p=>p.id===o)||null}));
   fx=d.f.map(([x,y,t,m,r])=>({x,y,t,m,r}));
   if(state==='over'){if(was!=='over'||$('sOver').hidden)showOver()}else if(state!=='shop')show(null);
 }
-/* Vorhersage beim Gast: Der eigene Panzer reagiert sofort. Jede Eingabe hat eine Nummer; der Gastgeber meldet, welche er
-   zuletzt benutzt hat und wie lange schon. Alles danach wird auf seinen Stand noch einmal draufgerechnet. */
-let gc=0,sent=[],hist=[],lead=0,seqN=0,lastSend=0,gi=noInput(),gs=gi,gw=0;
+/* Vorhersage beim Gast: Der eigene Panzer reagiert sofort. gc = eigene Fahrzeit; der Gastgeber meldet, bis wohin er sie
+   nachgefahren hat. Alles danach wird auf seinen Stand noch einmal draufgerechnet. segs = noch nicht gemeldete Stücke. */
+let simT=0,hoff=0,hdev=.01,gc=0,segs=[],hist=[],lead=0,lastSend=0,gi=noInput(),gs=gi;
 function sendInput(i){
   lastSend=performance.now();if(!hostConn||!hostConn.open)return;gs=i;
-  hostConn.send(count({k:'i',n:++seqN,x:r3(i.mx),y:r3(i.my),t:i.t===null?null:r3(i.t),o:i.fol,f:fireN,m:mineN,w:gw,kl:myKl,dv:phone?1:0,u:choice,ur:shopRound,q:buyN,qk:buyK},hostConn.relay?-1:1));
-  gw=0;sent.push({n:seqN,c:gc});if(sent.length>150)sent.shift()}
+  hostConn.send(count({k:'i',e:r4(gc),s:segs.map(s=>[s[0],s[1],s[2],r4(s[3]),s[4],s[5],s[6]]),kl:myKl,dv:phone?1:0,u:choice,ur:shopRound,q:buyN,qk:buyK},hostConn.relay?-1:1));
+  segs=[]}
 function reconcile(q){
-  const[x,y,a]=[q[2],q[3],q[4]],s=sent.find(s=>s.n===q[25]);
-  if(!s){if(Math.hypot(P.x-x,P.y-y)>1.5){P.x=x;P.y=y}return}
-  sent=sent.filter(o=>o.n>=s.n);const C=s.c+num(q[26],0,99);hist=hist.filter(h=>h.c+h.dt>C&&h.c>gc-1.5);
+  const[x,y,a]=[q[2],q[3],q[4]],C=num(q[25],-1,1e9);
+  if(C<0){if(Math.hypot(P.x-x,P.y-y)>1.5){P.x=x;P.y=y}return}
+  hist=hist.filter(h=>h.c+h.dt>C&&h.c>gc-1.5);
   lead+=(cl(gc-C,0,.35)-lead)*.12;
   const x0=P.x,y0=P.y,a0=P.a,t0=P.t;P.x=x;P.y=y;P.a=a;P.vx=num(q[23],-20,20);P.vy=num(q[24],-20,20);
   for(const h of hist)walk(P,h,Math.min(h.dt,h.c+h.dt-C));
   P.t=t0;const e=Math.hypot(P.x-x0,P.y-y0),x1=P.x,y1=P.y;NET.err=Math.max(NET.err,e);P.a=a0+adiff(a0,P.a)*.2;
-  if(e<1.5){P.x=x0+(x1-x0)*.2;P.y=y0+(y1-y0)*.2;const X=Math.floor(P.x),Y=Math.floor(P.y);if(wallAt(X,Y)||wet(X,Y)&&terAt(X,Y)!==LAVA){P.x=x1;P.y=y1}else resolve(P)}}
+  if(e<1.5){const f=e<.3?.12:.25;P.x=x0+(x1-x0)*f;P.y=y0+(y1-y0)*f;const X=Math.floor(P.x),Y=Math.floor(P.y);if(wallAt(X,Y)||wet(X,Y)&&terAt(X,Y)!==LAVA){P.x=x1;P.y=y1}else resolve(P)}}
 /* Kugel beim Gast weiterbewegen, mit Abprallen. off = hier ist sie vermutlich eingeschlagen, der Gastgeber entscheidet */
 function glide(b,dt){const n=Math.ceil(Math.hypot(b.vx,b.vy)*dt/.15);
   for(let i=0;i<n&&!b.off;i++){const nx=b.x+b.vx*dt/n,ny=b.y+b.vy*dt/n,w=wallAt(Math.floor(nx),Math.floor(ny));
@@ -1602,17 +1617,21 @@ function glide(b,dt){const n=Math.ceil(Math.hypot(b.vx,b.vy)*dt/.15);
     if(b.own===P)for(const t of[...PL,...E])if(t!==P&&!t.dead&&!(t.hd>0)&&!friend(P,t)&&Math.hypot(t.x-b.x,t.y-b.y)<t.r)b.off=1}}
 function guestUpdate(dt){
   if(state!=='play'&&state!=='between')return;
-  const k=1-Math.exp(-dt*18),go=state==='play'&&!P.dead&&P.id===myId;
-  for(const o of [...PL,...E]){if(go&&o===P)continue;const[x,y,a,t]=o.g||[o.x,o.y,o.a,o.t];o.x+=(x-o.x)*k;o.y+=(y-o.y)*k;o.a+=adiff(a,o.a)*k;o.t+=adiff(t,o.t)*k}
+  const rt=performance.now()/1000+hoff-Math.min(.2,.035+hdev*2.5),go=state==='play'&&!P.dead&&P.id===myId;
+  for(const o of [...PL,...E]){if(go&&o===P)continue;const z=o.tr;if(!z)continue;
+    while(z.length>2&&z[1][0]<=rt)z.shift();const A=z[0],N=z[1]||A,k=N[0]>A[0]?cl((rt-A[0])/(N[0]-A[0]),0,1):1;
+    o.x=A[1]+(N[1]-A[1])*k;o.y=A[2]+(N[2]-A[2])*k;o.a=A[3]+adiff(N[3],A[3])*k;o.t=A[4]+adiff(N[4],A[4])*k}
   if(state!=='play'){fireReq=mineReq=wallReq=towReq=false;gi=noInput();return}
-  const i=gi=localInput(),now=performance.now();let eil=i.mine||i.wall||i.tower||Math.hypot(i.mx-gs.mx,i.my-gs.my)>.08;
-  if(i.fire)fireN++;if(i.mine)mineN++;gw|=(i.wall?1:0)|(i.tower?2:0);
+  const i=gi=localInput(),now=performance.now();i.mx=r3(i.mx);i.my=r3(i.my);if(i.t!==null)i.t=r3(i.t);dt=r4(dt);let eil=i.mine||i.wall||i.tower||Math.hypot(i.mx-gs.mx,i.my-gs.my)>.08;
+  if(i.fire)fireN++;
   if(go){P.cd=(P.cd||0)-dt;if(i.t!==null)P.t=i.t;
     if(i.fire&&!P.pw[3]){const n=B.length;if(pull(P)){eil=true;for(const b of B.slice(n))b.gh=fireN}}}
+  if(go){const da=now-lastHost<700,b=(i.wall?1:0)|(i.tower?2:0)|(i.mine?4:0),l=segs[segs.length-1],o=i.fol?1:0;
+    if(l&&!i.fire&&!b&&l[0]===i.mx&&l[1]===i.my&&l[2]===o&&l[3]<.5){if(da)l[3]+=dt;l[6]=i.t}
+    else if(segs.length<90)segs.push([i.mx,i.my,o,da?dt:0,i.fire?fireN:0,b,i.t]);
+    if(da){hist.push({c:gc,dt,mx:i.mx,my:i.my,fol:i.fol});walk(P,i,dt);if(i.t!==null)P.t=i.t;gc+=dt}}
   /* Lenken und Schießen sofort melden, nicht erst beim nächsten Takt */
   if(eil&&now-lastSend>(hostConn&&hostConn.relay?35:12))sendInput(i);
-  if(go&&now-lastHost<700){hist.push({c:gc,dt,mx:i.mx,my:i.my,fol:i.fol});walk(P,i,dt);if(i.t!==null)P.t=i.t}
-  gc+=dt;
   for(const b of B){b.age=(b.age||0)+dt;glide(b,dt)}
   for(const m of M)m.t-=dt;for(const w of WARN)w.t-=dt;
   fx.forEach(f=>f.t-=dt);fx=fx.filter(f=>f.t>0);
